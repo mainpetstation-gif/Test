@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ระบบบริหารจัดการและบัญชี - สถานีสัตว์เลี้ยง (Pet's Station)</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Sarabun', sans-serif; }
         @media print {
@@ -16,12 +16,12 @@
                 visibility: visible;
             }
             #printable-document {
-                position: absolute;
+                position: fixed;
                 left: 0;
                 top: 0;
                 width: 100%;
                 margin: 0;
-                padding: 20mm;
+                padding: 15mm;
                 background: white !important;
                 color: black !important;
                 box-shadow: none !important;
@@ -41,16 +41,16 @@
             
             <div class="text-center mb-6">
                 <div class="inline-block bg-gradient-to-r from-red-600 to-red-700 text-white font-bold px-5 py-3 rounded-2xl shadow-lg text-3xl mb-3 tracking-wider">Pet's Station</div>
-                <h2 class="text-2xl font-extrabold text-gray-900">ระบบจัดการร้านสถานีสัตว์เลี้ยง</h2>
+                <h2 class="text-2xl font-extrabold text-gray-900">ระบบบัญชีร้านสถานีสัตว์เลี้ยง</h2>
                 <p class="text-sm text-red-600 font-semibold mt-1">สุราษฎร์ธานี (Surat Thani)</p>
             </div>
 
-            <div id="login-error-alert" class="hidden mb-4 p-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-2xl flex items-center gap-2 shadow-sm animate-pulse">
+            <div id="login-error-alert" class="hidden mb-4 p-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-2xl flex items-center gap-2 shadow-sm">
                 <span>⚠️</span> <span id="error-message-text">อีเมลหรือรหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</span>
             </div>
 
             <div class="flex bg-gray-100/80 p-1.5 rounded-2xl mb-6 text-sm font-semibold border border-gray-200/60">
-                <button onclick="switchAuthTab('login')" id="tab-login-btn" class="flex-1 py-3 rounded-xl bg-white text-red-700 shadow-sm transition">เข้าสู่ระบบ</button>
+                <button onclick="switchAuthTab('login')" id="tab-login-btn" class="flex-1 py-3 rounded-xl bg-white text-red-700 shadow-sm transition font-bold">เข้าสู่ระบบ</button>
                 <button onclick="switchAuthTab('forgot')" id="tab-forgot-btn" class="flex-1 py-3 rounded-xl text-gray-600 transition hover:text-gray-900">ขอรับรหัส</button>
             </div>
 
@@ -76,7 +76,7 @@
 
             <!-- ฟอร์มขอรหัสผ่านใหม่ -->
             <form id="form-forgot" onsubmit="handleRequestNewPassword(event)" class="space-y-4 hidden">
-                <p class="text-sm text-gray-600 bg-red-50/80 p-4 rounded-2xl border border-red-100 leading-relaxed shadow-sm">💡 กรอกอีเมลที่อยู่ในระบบอนุญาต ระบบจะสร้างรหัสผ่านใหม่ทันที และส่งแจ้งเตือนไปยังอีเมล (<span class="font-semibold text-red-700">Bankpetstation@gmail.com</span>)</p>
+                <p class="text-sm text-gray-600 bg-red-50/80 p-4 rounded-2xl border border-red-100 leading-relaxed shadow-sm">💡 กรอกอีเมลที่อยู่ในระบบอนุญาต ระบบจะสร้างรหัสผ่านใหม่ทันที และส่งแจ้งเตือนไปยังอีเมลผู้ดูแล (<span class="font-semibold text-red-700">Bankpetstation@gmail.com</span>)</p>
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-1">Google Mail (Gmail)</label>
                     <input type="email" id="forgot-email" required placeholder="name@gmail.com" class="w-full border border-gray-300 rounded-2xl px-4 py-3.5 text-base focus:ring-2 focus:ring-red-500 focus:outline-none transition shadow-sm" value="Bankpetstation@gmail.com">
@@ -89,11 +89,11 @@
             <!-- แสดงรหัสผ่านใหม่เมื่อขอรีเซ็ต -->
             <form id="form-otp-reset" onsubmit="return false;" class="space-y-4 hidden">
                 <div class="bg-blue-50 border border-blue-200 p-4 rounded-2xl text-xs text-blue-900 space-y-1.5 shadow-sm">
-                    <p class="font-bold text-sm">✉️ เจนรหัสผ่านใหม่สำเร็จ!</p>
+                    <p class="font-bold text-sm">✉️ สร้างรหัสผ่านใหม่สำเร็จ!</p>
                     <p>- ส่งรหัสผ่านใหม่ไปที่อีเมลผู้ขอเรียบร้อยแล้ว</p>
                     <p>- 🚨 แจ้งเตือนส่งไปยังอีเมล (Bankpetstation@gmail.com) แล้ว</p>
                 </div>
-                <div id="revealed-password-box" class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl text-center space-y-1.5 shadow-sm">
+                <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl text-center space-y-1.5 shadow-sm">
                     <p class="text-sm text-emerald-800 font-bold">🎉 รหัสผ่านใหม่ของคุณ:</p>
                     <div id="display-user-pass" class="text-2xl font-extrabold text-emerald-900 tracking-wider bg-white py-3 rounded-xl border border-emerald-200 shadow-inner"></div>
                 </div>
@@ -103,18 +103,17 @@
             </form>
 
             <div class="mt-6 text-center border-t border-gray-100 pt-4 text-xs text-gray-400 font-medium">
-                Pet's Station Security v4.2 &bull; Enterprise Edition
+                Pet's Station Accounting v5.0 &bull; Audit-Ready Edition
             </div>
         </div>
     </div>
 
-    <!-- ================= 2. เลนหลักสำหรับ "นักบัญชี" (Audit & Accounting Hub) ================= -->
-    <div id="app-accountant-content" class="hidden flex flex-col min-h-screen bg-gray-50/50 w-full">
+    <!-- ================= 2. ระบบหลักสำหรับนักบัญชี (Audit & Accounting Hub) ================= -->
+    <div id="app-accountant-content" class="hidden flex flex-col min-h-screen bg-gray-50/95 w-full">
         <header class="bg-gradient-to-r from-red-700 to-red-800 text-white shadow-lg sticky top-0 z-30">
             <div class="w-full px-6 py-4 flex justify-between items-center gap-4 flex-wrap">
                 <div class="flex items-center space-x-3 flex-wrap">
-                    <a href="https://tanwalai2544-cmd.github.io/POS/" class="bg-amber-400 hover:bg-amber-500 text-stone-900 font-bold px-3.5 py-2 rounded-xl shadow transition text-sm flex items-center gap-1.5 no-underline">🛒 กลับไปหน้า POS หน้าร้าน</a>
-                    <span class="bg-white text-red-700 font-extrabold px-3 py-2 rounded-xl shadow text-xl tracking-wider">Pet's Station</span>
+                    <span class="bg-white text-red-700 font-extrabold px-3.5 py-2 rounded-xl shadow text-xl tracking-wider">Pet's Station</span>
                     <div>
                         <h1 class="text-lg font-bold">ระบบบัญชีและตรวจสอบ (Audit & Accounting Hub)</h1>
                         <p class="text-xs text-red-200">ผู้ใช้งาน: <span id="current-user-display" class="font-semibold underline">คุณแบงค์ (นักบัญชี)</span></p>
@@ -123,10 +122,9 @@
                 
                 <div class="flex items-center gap-3 flex-wrap">
                     <div class="flex bg-red-900/80 p-1.5 rounded-2xl shadow-inner flex-wrap gap-1.5 border border-red-600/50">
-                        <button onclick="switchMainTab('expense')" id="btn-expense" class="px-3.5 py-2 text-sm font-bold rounded-xl transition bg-white text-red-700 shadow">ตรวจสอบรับสินค้า</button>
-                        <button onclick="switchMainTab('procurement')" id="btn-procurement" class="px-3.5 py-2 text-sm font-bold rounded-xl transition text-white hover:bg-red-700/80">ค่าใช้จ่ายสินค้าในร้าน</button>
-                        <button onclick="switchMainTab('tax')" id="btn-tax" class="px-3.5 py-2 text-sm font-bold rounded-xl transition text-white hover:bg-red-700/80">🧾 ใบเสร็จ/ใบกำกับภาษี/CN</button>
-                        <button onclick="switchMainTab('reports')" id="btn-reports" class="px-3.5 py-2 text-sm font-bold rounded-xl transition text-white hover:bg-red-700/80">📊 งบการเงิน & สมุดรายวัน</button>
+                        <button onclick="switchMainTab('purchase')" id="btn-purchase" class="px-4 py-2 text-sm font-bold rounded-xl transition bg-white text-red-700 shadow">📦 ตรวจสอบรับสินค้า</button>
+                        <button onclick="switchMainTab('opex')" id="btn-opex" class="px-4 py-2 text-sm font-bold rounded-xl transition text-white hover:bg-red-700/80">💸 ค่าใช้จ่ายร้าน (OPEX)</button>
+                        <button onclick="switchMainTab('tax')" id="btn-tax" class="px-4 py-2 text-sm font-bold rounded-xl transition text-white hover:bg-red-700/80">🧾 ใบเสร็จ/ใบกำกับภาษี/CN</button>
                     </div>
                     <button onclick="handleLogout()" class="bg-red-900 hover:bg-red-950 px-4 py-2.5 rounded-xl text-sm font-bold transition shadow-md border border-red-600">ออกจากระบบ</button>
                 </div>
@@ -134,242 +132,342 @@
         </header>
 
         <main class="w-full px-6 py-6 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-5 bg-white p-6 rounded-3xl shadow-sm border border-red-100 flex flex-col justify-between">
+            <!-- ================= ฝั่งซ้าย: ฟอร์มบันทึกบัญชี (5 คอลัมน์) ================= -->
+            <div class="lg:col-span-5 bg-white p-6 rounded-3xl shadow-sm border border-red-100 flex flex-col justify-between h-fit">
                 
-                <!-- 1. ส่วนค่าใช้จ่ายสินค้าในร้าน (Expense & Journal) -->
-                <div id="form-expense-container">
+                <!-- 1. ตรวจสอบรับสินค้าเข้าร้าน (Goods Receipt & Inventory Audit) -->
+                <div id="form-purchase-container">
                     <div class="flex items-center justify-between border-b border-red-100 pb-3 mb-4">
-                        <h2 class="text-lg font-bold text-red-700 flex items-center gap-2"><span>💸</span> ตรวจสอบรับสินค้า</h2>
-                        <span class="text-xs bg-red-50 text-red-600 px-3 py-1 rounded-full font-bold border border-red-100">Auto-Journal</span>
+                        <h2 class="text-lg font-bold text-red-700 flex items-center gap-2"><span>📦</span> ตรวจสอบรับสินค้า & ตั้งยอดซื้อ</h2>
+                        <span class="text-xs bg-red-50 text-red-600 px-3 py-1 rounded-full font-bold border border-red-100">3-Way Audit</span>
                     </div>
-                    <form id="expenseForm" class="space-y-3.5 text-base">
-                        <div>
-                            <label class="block font-semibold text-gray-700 mb-1 text-sm">บัญชีธนาคารที่ใช้โอนเงิน (Dropdown)</label>
-                            <select id="expenseBankAcc" class="w-full border border-gray-300 rounded-2xl p-3.5 font-bold text-red-700 bg-red-50/50 text-xs shadow-sm">
-                                <option value="KBank:0659252594:ธัญวลัย โอบนิธิพันธ์">ธนาคารกสิกรไทย เลขที่บัญชี 0659252594 (ธัญวลัย โอบนิธิพันธ์)</option>
-                                <option value="SCB:0867005280:อรวลัญชน์ โอบนิธิพันธ์">ธนาคารไทยพาณิชย์ เลขที่บัญชี 0867005280 (อรวลัญชน์ โอบนิธิพันธ์)</option>
-                                <option value="GSB:0865067906:อรวลัญชน์ โอบนิธิพันธ์">ธนาคารออมสิน เลขที่บัญชี 0865067906 (อรวลัญชน์ โอบนิธิพันธ์)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-gray-700 mb-1 text-sm">อ้างอิงรหัสธุรกรรมสั่งซื้อ (Order Transaction ID)</label>
-                            <select id="expenseTxId" onchange="loadExpenseOrderMockup()" class="w-full border border-gray-300 rounded-2xl p-3.5 font-bold text-gray-900 bg-gray-50 text-sm shadow-sm">
-                                <option value="TX-ORD-501">TX-ORD-501 | บ. จรัญกิจ & Imperial Paw (หลายแบรนด์)</option>
-                                <option value="TX-ORD-502">TX-ORD-502 | ศรีไพศาลอาหารสัตว์ & Royal Canin (หลายรายการ)</option>
-                                <option value="TX-ORD-503">TX-ORD-503 | Sanya Bentonite & Sunpo Pet (ล๊อตใหญ่)</option>
-                            </select>
-                        </div>
-                        <div class="bg-gray-50 p-3 rounded-2xl border text-xs space-y-1">
-                            <p class="font-bold text-red-800">📋 ตัวอย่างรายการสินค้าในรหัสธุรกรรมนี้ (Multi-Brand / Multi-Item):</p>
-                            <div id="expense-mockup-items-preview" class="text-gray-600 pl-2">
-                                - อาหารเม็ดแมว Imperial Paw (30 ถุง)<br>
-                                - ขนมสุนัข Kinno รสเนื้อ (50 ซอง)<br>
-                                - ทรายแมว Sanya Bentonite (20 ถุง)
-                            </div>
-                        </div>
+                    <form id="purchaseAuditForm" class="space-y-3.5 text-sm">
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-semibold text-gray-700 mb-1">เลขที่ใบเสร็จ / บิล (Readonly)</label>
-                                <input type="text" id="expRefNo" readonly value="EXP-2026-AUTO-901" class="w-full border border-gray-200 bg-gray-100 rounded-2xl p-3 text-sm font-mono font-bold text-gray-600 cursor-not-allowed shadow-inner">
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">วันที่รับสินค้า / ลงบัญชี</label>
+                                <input type="date" id="purDate" class="w-full border border-gray-300 rounded-2xl p-3 text-sm focus:ring-2 focus:ring-red-500 shadow-sm">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-gray-700 mb-1">รหัสอ้างอิงธุรกรรม (Readonly)</label>
-                                <input type="text" id="expTxRefCode" readonly value="REF-AUDIT-2026-091" class="w-full border border-gray-200 bg-gray-100 rounded-2xl p-3 text-sm font-mono font-bold text-gray-600 cursor-not-allowed shadow-inner">
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">เลขที่ใบกำกับ / บิลผู้ขาย</label>
+                                <input type="text" id="purVendorInv" placeholder="เช่น INV-2026-001" value="INV-JRK-8821" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-mono shadow-sm">
                             </div>
                         </div>
+
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 mb-1">ยอดเงินรวมสุทธิ (บาท)</label>
-                            <input type="number" id="expAmount" value="35000" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-bold text-red-600 shadow-sm">
+                            <label class="block font-semibold text-gray-700 mb-1 text-xs">อ้างอิงรหัสสั่งซื้อ (PO / Order ID)</label>
+                            <select id="purOrderId" onchange="loadPurchaseOrderMockup()" class="w-full border border-gray-300 rounded-2xl p-3 font-bold text-gray-900 bg-gray-50 text-sm shadow-sm">
+                                <option value="TX-ORD-501">TX-ORD-501 | บ. จรัญกิจ (Imperial Paw / Kinno)</option>
+                                <option value="TX-ORD-502">TX-ORD-502 | ศรีไพศาลอาหารสัตว์ (Royal Canin / SmartHeart)</option>
+                                <option value="TX-ORD-503">TX-ORD-503 | Sanya Bentonite & ซันโปะ (ทรายแมว)</option>
+                                <option value="CUSTOM">+ กรอกรายการสั่งซื้อเอง (Custom PO)</option>
+                            </select>
+                        </div>
+
+                        <div id="customSupplierBox" class="hidden">
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">ชื่อซัพพลายเออร์ / คู่ค้า</label>
+                            <input type="text" id="purCustomSupplier" placeholder="ระบุชื่อบริษัท/ร้านส่ง..." class="w-full border border-gray-300 rounded-2xl p-3 text-sm shadow-sm">
+                        </div>
+
+                        <div class="bg-gray-50 p-3 rounded-2xl border text-xs space-y-1">
+                            <p class="font-bold text-red-800">📋 รายการสินค้าในใบสั่งซื้อ (ตรวจสอบจำนวนจริง):</p>
+                            <div id="purchase-items-preview" class="text-gray-600 pl-2 whitespace-pre-line leading-relaxed"></div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">ประเภทภาษีมูลค่าเพิ่ม (VAT)</label>
+                                <select id="purVatType" onchange="updatePurchasePreviewCalc()" class="w-full border border-gray-300 rounded-2xl p-3 text-xs font-bold text-gray-800 bg-white shadow-sm">
+                                    <option value="EXEMPT">ยกเว้น VAT 0% (อาหารสัตว์)</option>
+                                    <option value="INC7">รวม VAT 7% (ทรายแมว/อุปกรณ์)</option>
+                                    <option value="EXC7">แยก VAT 7% (บวกเพิ่ม 7%)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">ยอดตามบิล (บาท)</label>
+                                <input type="number" id="purAmount" value="35000" oninput="updatePurchasePreviewCalc()" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-bold text-red-600 shadow-sm">
+                            </div>
+                        </div>
+
+                        <div id="purCalcSummary" class="bg-red-50/60 border border-red-100 rounded-2xl p-3 text-xs flex justify-between text-red-900 font-semibold">
+                            <span>ต้นทุนสินค้า: 35,000.00 ฿</span>
+                            <span>ภาษีซื้อ: 0.00 ฿</span>
+                            <span>สุทธิ: 35,000.00 ฿</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">เงื่อนไขการชำระเงิน</label>
+                                <select id="purPayType" onchange="togglePurchaseBankSelect()" class="w-full border border-gray-300 rounded-2xl p-3 text-xs font-bold text-red-700 bg-red-50/40 shadow-sm">
+                                    <option value="PAID">โอนชำระทันที (ตัดเงินธนาคาร)</option>
+                                    <option value="CREDIT">ซื้อเชื่อ / เครดิต (ตั้งเจ้าหนี้การค้า)</option>
+                                </select>
+                            </div>
+                            <div id="purBankContainer">
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">บัญชีธนาคารร้านที่ใช้โอน</label>
+                                <select id="purBankAcc" class="w-full border border-gray-300 rounded-2xl p-3 font-bold text-gray-800 bg-white text-xs shadow-sm">
+                                    <option value="ธนาคารกสิกรไทย (0659252594 - ธัญวลัย)">กสิกรไทย 0659252594 (ธัญวลัย)</option>
+                                    <option value="ธนาคารไทยพาณิชย์ (0867005280 - อรวลัญชน์)">ไทยพาณิชย์ 0867005280 (อรวลัญชน์)</option>
+                                    <option value="ธนาคารออมสิน (0865067906 - อรวลัญชน์)">ออมสิน 0865067906 (อรวลัญชน์)</option>
+                                    <option value="เงินสดหน้าร้าน (Petty Cash)">เงินสดหน้าร้าน</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="bg-amber-50/70 p-3.5 rounded-2xl border border-amber-200 space-y-2">
+                            <p class="text-xs font-bold text-amber-900">✅ จุดตรวจทานผู้ตรวจสอบบัญชี (3-Way Matching):</p>
+                            <label class="flex items-center space-x-2 text-xs text-gray-800 cursor-pointer">
+                                <input type="checkbox" id="auditCheckQty" checked class="w-4 h-4 text-red-600 rounded">
+                                <span>นับจำนวนสินค้าและวันหมดอายุ (FIFO) ตรงตามใบส่งของ</span>
+                            </label>
+                            <label class="flex items-center space-x-2 text-xs text-gray-800 cursor-pointer">
+                                <input type="checkbox" id="auditCheckPrice" checked class="w-4 h-4 text-red-600 rounded">
+                                <span>ราคาต่อหน่วยและส่วนลดตรงตามใบสั่งซื้อ (PO)</span>
+                            </label>
                         </div>
                     </form>
                     <div class="mt-5 pt-3 border-t border-gray-100">
-                        <button onclick="processExpenseEntry()" class="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 text-white font-bold py-4 px-4 rounded-2xl shadow-lg shadow-red-600/30 transition text-base">
-                            ✨ ลงบัญชีอัตโนมัติ (Dr. ซื้อสินค้า/VAT & Cr. ธนาคาร)
+                        <button onclick="processPurchaseEntry()" class="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-4 px-4 rounded-2xl shadow-lg shadow-red-600/30 transition text-base">
+                            ✨ ยืนยันรับสินค้า & ลงสมุดรายวันอัตโนมัติ
                         </button>
                     </div>
                 </div>
 
-                <!-- 2. ส่วนค่าใช้จ่ายสินค้าในร้าน -->
-                <div id="form-procurement-container" class="hidden">
+                <!-- 2. ค่าใช้จ่ายดำเนินงานในร้าน (OPEX & WHT) -->
+                <div id="form-opex-container" class="hidden">
                     <div class="flex items-center justify-between border-b border-red-100 pb-3 mb-4">
-                        <h2 class="text-lg font-bold text-red-700 flex items-center gap-2"><span>📦</span> ค่าใช้จ่ายสินค้าในร้าน</h2>
-                        <span class="text-xs bg-red-50 text-red-600 px-3 py-1 rounded-full font-bold border border-red-100">Pay-001</span>
+                        <h2 class="text-lg font-bold text-red-700 flex items-center gap-2"><span>💸</span> ค่าใช้จ่ายดำเนินงานร้าน (OPEX)</h2>
+                        <span class="text-xs bg-red-50 text-red-600 px-3 py-1 rounded-full font-bold border border-red-100">รองรับ หัก ณ ที่จ่าย</span>
                     </div>
                     
-                    <form id="purchaseForm" class="space-y-3.5 text-base">
-                        <div>
-                            <label class="block font-semibold text-gray-700 mb-1 text-sm">วันที่ทำรายการ</label>
-                            <input type="date" id="txDate" class="w-full border border-gray-300 rounded-2xl p-3 text-base focus:ring-2 focus:ring-red-500 shadow-sm" value="2026-11-13">
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-gray-700 mb-1 text-sm">ประเภทค่าใช้จ่าย</label>
-                            <div class="flex gap-2">
-                                <select id="expenseCategoryType" class="flex-grow border border-gray-300 rounded-2xl p-3.5 font-bold text-red-700 bg-red-50/50 text-base shadow-sm">
-                                    <option value="ค่าน้ำ">ค่าน้ำ</option>
-                                    <option value="ค่าไฟ">ค่าไฟ</option>
-                                    <option value="ค่าเน็ต">ค่าเน็ต</option>
-                                    <option value="ค่าPOS">ค่าPOS</option>
-                                    <option value="ค่าเช่าที่">ค่าเช่าที่</option>
-                                </select>
-                                <button type="button" onclick="openAddExpenseModal()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-3 rounded-2xl shadow transition text-sm whitespace-nowrap">+ เพิ่มเมนู</button>
+                    <form id="opexForm" class="space-y-3.5 text-sm">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">วันที่จ่ายเงิน</label>
+                                <input type="date" id="opexDate" class="w-full border border-gray-300 rounded-2xl p-3 text-sm focus:ring-2 focus:ring-red-500 shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">เลขที่บิล / สลิปอ้างอิง</label>
+                                <input type="text" id="opexRef" placeholder="เช่น PEA-2026-11" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-mono shadow-sm">
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-semibold text-gray-700 mb-1">ธนาคารผู้รับ / ช่องทาง</label>
-                                <select id="expenseBankVendor" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-bold text-gray-800 bg-white shadow-sm">
-                                    <option value="พร้อมเพย์">พร้อมเพย์</option>
-                                    <option value="กสิกร">กสิกรไทย</option>
-                                    <option value="ไทยพาณิชย์">ไทยพาณิชย์</option>
-                                    <option value="เงินสด">เงินสด</option>
-                                    <option value="กรุงไทย">กรุงไทย</option>
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1 text-xs">หมวดหมู่ค่าใช้จ่าย</label>
+                            <div class="flex gap-2">
+                                <select id="expenseCategoryType" class="flex-grow border border-gray-300 rounded-2xl p-3 font-bold text-red-700 bg-red-50/50 text-sm shadow-sm">
+                                    <option value="ค่าไฟฟ้า">ค่าไฟฟ้า (5101)</option>
+                                    <option value="ค่าน้ำประปา">ค่าน้ำประปา (5102)</option>
+                                    <option value="ค่าอินเทอร์เน็ต/โทรศัพท์">ค่าอินเทอร์เน็ต/โทรศัพท์ (5103)</option>
+                                    <option value="ค่าระบบ POS / ซอฟต์แวร์">ค่าระบบ POS / ซอฟต์แวร์ (5104)</option>
+                                    <option value="ค่าเช่าสถานที่">ค่าเช่าสถานที่ (5105)</option>
+                                    <option value="เงินเดือนพนักงาน">เงินเดือนพนักงาน (5106)</option>
+                                    <option value="ค่าขนส่ง / แพ็คสินค้า">ค่าขนส่ง / แพ็คสินค้า (5107)</option>
+                                    <option value="ค่าโฆษณา / การตลาดออนไลน์">ค่าโฆษณา / การตลาดออนไลน์ (5108)</option>
                                 </select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-gray-700 mb-1">เลขที่บัญชีผู้รับ</label>
-                                <input type="text" id="expenseAccountNo" placeholder="ระบุเลขที่บัญชี..." value="112-3-45896-7" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-mono shadow-sm">
+                                <button type="button" onclick="openAddExpenseModal()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-3.5 py-2.5 rounded-2xl shadow transition text-xs whitespace-nowrap">+ เพิ่มหมวด</button>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-semibold text-gray-700 mb-1">ยอดเงินรวมสุทธิ (บาท)</label>
-                                <input type="number" id="auditAmount" value="1500.00" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-bold text-red-600 shadow-sm">
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">ผู้รับเงิน / ธนาคารปลายทาง</label>
+                                <input type="text" id="opexPayee" placeholder="เช่น การไฟฟ้าส่วนภูมิภาค" value="การไฟฟ้าส่วนภูมิภาค (PEA)" class="w-full border border-gray-300 rounded-2xl p-3 text-sm shadow-sm">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-gray-700 mb-1">ทางระบบจ่ายเงิน (Dropdown)</label>
-                                <select id="auditPaymentChannel" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-bold text-red-700 bg-red-50/50 shadow-sm">
-                                    <option value="โอนชำระผ่านธนาคารร้านกสิกรไทย 1123458967 ธัญวลัย">โอนชำระผ่านธนาคารร้านกสิกรไทย 1123458967 ธัญวลัย</option>
-                                    <option value="โอนชำระผ่านธนาคารร้านไทยพาณิชย์ 1236578952 อรวลัญชน์">โอนชำระผ่านธนาคารร้านไทยพาณิชย์ 1236578952 อรวลัญชน์</option>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">เลขบัญชีผู้รับ / พร้อมเพย์</label>
+                                <input type="text" id="opexAccountNo" placeholder="ระบุเลขบัญชี..." value="พร้อมเพย์ / Bill Payment" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-mono shadow-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">ยอดค่าใช้จ่ายเต็ม (บาท)</label>
+                                <input type="number" id="opexAmount" value="3500" oninput="updateOpexCalc()" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-bold text-red-600 shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">ภาษีหัก ณ ที่จ่าย (WHT)</label>
+                                <select id="opexWhtRate" onchange="updateOpexCalc()" class="w-full border border-gray-300 rounded-2xl p-3 text-xs font-bold text-gray-800 bg-white shadow-sm">
+                                    <option value="0">ไม่หัก ณ ที่จ่าย (0%)</option>
+                                    <option value="1">หัก ณ ที่จ่าย 1% (ค่าขนส่ง)</option>
+                                    <option value="2">หัก ณ ที่จ่าย 2% (ค่าโฆษณา)</option>
+                                    <option value="3">หัก ณ ที่จ่าย 3% (ค่าบริการ/จ้างทำของ)</option>
+                                    <option value="5">หัก ณ ที่จ่าย 5% (ค่าเช่าสถานที่)</option>
                                 </select>
                             </div>
                         </div>
 
-                        <div class="bg-red-50/80 p-4 rounded-2xl border border-red-200 shadow-sm">
-                            <label class="flex items-center space-x-2.5 text-sm text-red-900 font-semibold cursor-pointer">
-                                <input type="checkbox" id="checkMatch" checked class="w-5 h-5 text-red-600 rounded">
-                                <span>ตรวจสอบความถูกต้องของบิลค่าใช้จ่ายประจำเดือน (Audit Passed)</span>
+                        <div id="opexCalcSummary" class="bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs flex justify-between font-semibold text-gray-700">
+                            <span>ยอดโอนจริง: <b class="text-red-700">3,500.00 ฿</b></span>
+                            <span>หัก ณ ที่จ่ายค้างนำส่ง: <b>0.00 ฿</b></span>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">ช่องทางบัญชีธนาคารร้านที่ใช้จ่าย</label>
+                            <select id="opexPaymentChannel" class="w-full border border-gray-300 rounded-2xl p-3 text-xs font-bold text-red-700 bg-red-50/50 shadow-sm">
+                                <option value="ธนาคารกสิกรไทย (0659252594 - ธัญวลัย)">ธนาคารกสิกรไทย 0659252594 (ธัญวลัย โอบนิธิพันธ์)</option>
+                                <option value="ธนาคารไทยพาณิชย์ (0867005280 - อรวลัญชน์)">ธนาคารไทยพาณิชย์ 0867005280 (อรวลัญชน์ โอบนิธิพันธ์)</option>
+                                <option value="ธนาคารออมสิน (0865067906 - อรวลัญชน์)">ธนาคารออมสิน 0865067906 (อรวลัญชน์ โอบนิธิพันธ์)</option>
+                                <option value="เงินสดหน้าร้าน (Petty Cash)">เงินสดหน้าร้าน (Petty Cash)</option>
+                            </select>
+                        </div>
+
+                        <div class="bg-red-50/80 p-3.5 rounded-2xl border border-red-200 shadow-sm">
+                            <label class="flex items-center space-x-2.5 text-xs text-red-900 font-semibold cursor-pointer">
+                                <input type="checkbox" id="checkOpexMatch" checked class="w-4 h-4 text-red-600 rounded">
+                                <span>ตรวจสอบหลักฐานสลิปโอนเงินและใบเสร็จครบถ้วนแล้ว (Audit Passed)</span>
                             </label>
                         </div>
                     </form>
 
                     <div class="mt-5 pt-3 border-t border-gray-100">
-                        <button onclick="processExpenseBillApproval()" class="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-4 px-4 rounded-2xl shadow-lg shadow-red-600/30 transition text-base flex items-center justify-center gap-2">
-                            <span>✨</span> บันทึกค่าใช้จ่าย & ลงบัญชีอัตโนมัติ
+                        <button onclick="processOpexEntry()" class="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-4 px-4 rounded-2xl shadow-lg shadow-red-600/30 transition text-base flex items-center justify-center gap-2">
+                            <span>✨</span> บันทึกค่าใช้จ่าย & ลงสมุดรายวันอัตโนมัติ
                         </button>
                     </div>
                 </div>
 
-                <!-- 3. ส่วนระบบออกใบเสร็จ / ภาษี / CN -->
+                <!-- 3. ส่วนระบบออกใบเสร็จ / ใบกำกับภาษี / ใบลดหนี้ (CN) -->
                 <div id="form-tax-container" class="hidden">
                     <div class="flex items-center justify-between border-b border-red-100 pb-3 mb-4">
-                        <h2 class="text-lg font-bold text-red-700 flex items-center gap-2"><span>🧾</span> ระบบออกใบเสร็จ / ภาษี / CN</h2>
-                        <span class="text-xs bg-red-50 text-red-600 px-3 py-1 rounded-full font-bold border border-red-100">Tax & CN</span>
+                        <h2 class="text-lg font-bold text-red-700 flex items-center gap-2"><span>🧾</span> ออกใบเสร็จ / ใบกำกับภาษี / CN</h2>
+                        <span class="text-xs bg-red-50 text-red-600 px-3 py-1 rounded-full font-bold border border-red-100">A4 Print & PDF</span>
                     </div>
-                    <div class="space-y-3.5 text-base">
-                        <div>
-                            <label class="block font-semibold text-gray-700 mb-1 text-sm">เลือกประเภทเอกสารทางการเงิน</label>
-                            <select id="taxDocType" class="w-full border border-gray-300 rounded-2xl p-3.5 font-bold text-red-700 text-base shadow-sm">
-                                <option value="RECEIPT">ใบเสร็จรับเงิน (Cash Receipt)</option>
-                                <option value="TAX_INVOICE">ใบกำกับภาษีเต็มรูปแบบ (Tax Invoice)</option>
-                                <option value="CN">ใบลดหนี้ / เพิ่มหนี้ (Credit / Debit Note - CN)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-gray-700 mb-1 text-sm">อ้างอิงเลขที่บิล / ธุรกรรมเดิม</label>
-                            <div class="flex gap-2 mb-2">
-                                <input type="text" id="taxSearchInput" placeholder="พิมพ์ค้นหารหัสธุรกรรม เช่น 202611..." class="w-full border border-gray-300 rounded-xl p-2.5 text-sm shadow-sm focus:ring-2 focus:ring-red-500">
-                                <button type="button" onclick="filterTaxTransactions()" class="bg-gray-800 hover:bg-black text-white px-4 py-2 rounded-xl text-sm font-bold shadow transition">ค้นหา</button>
+                    <div class="space-y-3.5 text-sm">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-semibold text-gray-700 mb-1 text-xs">ประเภทเอกสาร</label>
+                                <select id="taxDocType" onchange="toggleTaxDocFields()" class="w-full border border-gray-300 rounded-2xl p-3 font-bold text-red-700 text-xs shadow-sm">
+                                    <option value="RECEIPT">ใบเสร็จรับเงิน (Receipt)</option>
+                                    <option value="TAX_INVOICE">ใบกำกับภาษีเต็มรูปแบบ (Tax Invoice)</option>
+                                    <option value="CN">ใบลดหนี้ / คืนสินค้า (Credit Note - CN)</option>
+                                </select>
                             </div>
-                            <select id="taxRefIdDropdown" onchange="onTaxTransactionSelected()" class="w-full border border-gray-300 rounded-2xl p-3.5 font-bold text-red-700 text-base shadow-sm bg-red-50/40">
-                                <option value="202611001" data-customer="คุณสมชาย ใจดี (ลูกค้าฟาร์มแมว)" data-amount="3500">202611001 | 13 พ.ย. 2026 (ครั้งที่ 1)</option>
-                                <option value="202611002" data-customer="คุณวิภาวรรณ สุราษฎร์ (สมาชิก VIP)" data-amount="1250">202611002 | 13 พ.ย. 2026 (ครั้งที่ 2)</option>
-                                <option value="202611003" data-customer="ฟาร์มแมวเหมียวภาคใต้" data-amount="15000">202611003 | 12 พ.ย. 2026 (ครั้งที่ 3)</option>
-                                <option value="202611004" data-customer="คุณกิตติศักดิ์ พรหมทอง" data-amount="890">202611004 | 12 พ.ย. 2026 (ครั้งที่ 4)</option>
-                                <option value="202611005" data-customer="คลินิกรักษาสัตว์เมืองสุราษฎร์" data-amount="24500">202611005 | 10 พ.ย. 2026 (ครั้งที่ 5)</option>
-                                <option value="202610001" data-customer="คุณนภา แสงจันทร์" data-amount="2200">202610001 | 31 ต.ค. 2026 (ครั้งที่ 1)</option>
-                                <option value="202610002" data-customer="คุณธนกร ภูวดล" data-amount="4500">202610002 | 29 ต.ค. 2026 (ครั้งที่ 2)</option>
-                                <option value="202610003" data-customer="เพ็ทช็อปสาขาตลาดเซฟเซ็นเตอร์" data-amount="32000">202610003 | 25 ต.ค. 2026 (ครั้งที่ 3)</option>
-                                <option value="202609001" data-customer="คุณมลิสา ชูศรี" data-amount="1750">202609001 | 15 ก.ย. 2026 (ครั้งที่ 1)</option>
-                                <option value="202609002" data-customer="ศูนย์พักพิงสัตว์สุนัข-แมว" data-amount="18400">202609002 | 10 ก.ย. 2026 (ครั้งที่ 2)</option>
+                            <div>
+                                <label class="block font-semibold text-gray-700 mb-1 text-xs">การคำนวณ VAT</label>
+                                <select id="taxVatMode" class="w-full border border-gray-300 rounded-2xl p-3 font-bold text-gray-800 text-xs shadow-sm">
+                                    <option value="EXEMPT">สินค้ายกเว้น VAT (อาหารสัตว์ 0%)</option>
+                                    <option value="VAT7">สินค้ารวม VAT 7% (อุปกรณ์/ทรายแมว)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1 text-xs">อ้างอิงเลขที่บิล POS เดิม</label>
+                            <div class="flex gap-2 mb-2">
+                                <input type="text" id="taxSearchInput" oninput="filterTaxTransactions()" placeholder="พิมพ์ค้นหารหัสหรือชื่อลูกค้า เช่น 202611..." class="w-full border border-gray-300 rounded-xl p-2.5 text-xs shadow-sm focus:ring-2 focus:ring-red-500">
+                            </div>
+                            <select id="taxRefIdDropdown" onchange="onTaxTransactionSelected()" class="w-full border border-gray-300 rounded-2xl p-3 font-bold text-red-700 text-xs shadow-sm bg-red-50/40">
+                                <option value="202611001" data-customer="คุณสมชาย ใจดี (ลูกค้าฟาร์มแมว)" data-taxid="3840100123456" data-addr="12/4 ถ.ตลาดใหม่ อ.เมือง จ.สุราษฎร์ธานี" data-amount="3500" data-items="อาหารเม็ดแมว Imperial Paw 10kg (2 กระสอบ)">202611001 | คุณสมชาย ใจดี (3,500 ฿)</option>
+                                <option value="202611002" data-customer="คุณวิภาวรรณ สุราษฎร์ (สมาชิก VIP)" data-taxid="1849900456789" data-addr="88/2 ถ.ชนเกษม อ.เมือง จ.สุราษฎร์ธานี" data-amount="1250" data-items="ทรายแมว Sanya Bentonite 10L (5 ถุง)">202611002 | คุณวิภาวรรณ สุราษฎร์ (1,250 ฿)</option>
+                                <option value="202611003" data-customer="ฟาร์มแมวเหมียวภาคใต้" data-taxid="0845561001234" data-addr="99 ม.3 ต.มะขามเตี้ย อ.เมือง จ.สุราษฎร์ธานี" data-amount="15000" data-items="อาหารเม็ดแมว Royal Canin + ขนมแมวเลียยกลัง">202611003 | ฟาร์มแมวเหมียวภาคใต้ (15,000 ฿)</option>
+                                <option value="202611004" data-customer="คลินิกรักษาสัตว์เมืองสุราษฎร์" data-taxid="0845562009988" data-addr="45 ถ.ศรีวิชัย อ.เมือง จ.สุราษฎร์ธานี" data-amount="24500" data-items="อาหารสัตว์สูตรประกอบการรักษาโรค (ล็อตขายส่ง)">202611004 | คลินิกรักษาสัตว์เมืองสุราษฎร์ (24,500 ฿)</option>
+                                <option value="202610003" data-customer="เพ็ทช็อปสาขาตลาดเซฟเซ็นเตอร์" data-taxid="0843560004411" data-addr="201 ถ.เลี่ยงเมือง อ.เมือง จ.สุราษฎร์ธานี" data-amount="32000" data-items="อาหารสุนัข-แมว คละแบรนด์ (บิลขายส่ง)">202610003 | เพ็ทช็อปสาขาตลาดเซฟเซ็นเตอร์ (32,000 ฿)</option>
                             </select>
                         </div>
-                        <div>
-                            <label class="block font-semibold text-gray-700 mb-1 text-sm">ชื่อลูกค้า / คู่ค้า (ล็อคข้อมูลเชื่อมโยงอัตโนมัติ)</label>
-                            <input type="text" id="taxCustomer" readonly value="คุณสมชาย ใจดี (ลูกค้าฟาร์มแมว)" class="w-full border border-gray-200 bg-gray-100 text-gray-700 font-bold rounded-2xl p-3.5 text-base shadow-inner cursor-not-allowed">
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-semibold text-gray-700 mb-1 text-xs">ชื่อลูกค้า / นิติบุคคล</label>
+                                <input type="text" id="taxCustomer" class="w-full border border-gray-300 rounded-2xl p-3 text-xs font-bold text-gray-800 shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-gray-700 mb-1 text-xs">เลขประจำตัวผู้เสียภาษี (13 หลัก)</label>
+                                <input type="text" id="taxCustomerTaxId" class="w-full border border-gray-300 rounded-2xl p-3 text-xs font-mono shadow-sm">
+                            </div>
                         </div>
+
                         <div>
-                            <label class="block font-semibold text-gray-700 mb-1 text-sm">จำนวนเงินปรับปรุง / ยอดสุทธิ (บาท)</label>
-                            <input type="number" id="taxAmount" value="3500" class="w-full border border-gray-300 rounded-2xl p-3.5 text-base font-bold text-red-600 shadow-sm">
+                            <label class="block font-semibold text-gray-700 mb-1 text-xs">ที่อยู่ลูกค้า</label>
+                            <input type="text" id="taxCustomerAddr" class="w-full border border-gray-300 rounded-2xl p-3 text-xs shadow-sm">
                         </div>
-                        <div class="mt-5 pt-3 border-t border-gray-100">
-                            <button onclick="generateTaxDocument()" class="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 text-white font-bold py-4 px-4 rounded-2xl shadow-lg shadow-red-600/30 transition text-base">
-                                🖨️ ออกแบบเอกสารและบันทึกผลเข้าสมุดบัญชี
+
+                        <div id="cnReasonBox" class="hidden">
+                            <label class="block font-semibold text-red-700 mb-1 text-xs">เหตุผลในการออกใบลดหนี้ (CN)</label>
+                            <input type="text" id="cnReason" value="สินค้าชำรุด / ถุงรั่วระหว่างขนส่ง (คืนเงินลูกค้า)" class="w-full border border-red-300 bg-red-50/40 rounded-2xl p-3 text-xs shadow-sm">
+                        </div>
+
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1 text-xs">ยอดเงินสุทธิ (บาท)</label>
+                            <input type="number" id="taxAmount" value="3500" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-bold text-red-600 shadow-sm">
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-gray-100">
+                            <button onclick="generateTaxDocument()" class="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-4 px-4 rounded-2xl shadow-lg shadow-red-600/30 transition text-base">
+                                🖨️ สร้างเอกสาร A4 & บันทึกบัญชี
                             </button>
                         </div>
                     </div>
                 </div>
 
                 <div class="mt-6 pt-3 border-t border-gray-100 flex justify-between items-center text-xs text-gray-500 font-medium">
-                    <span>สถานะระบบ: เชื่อมโยงบัญชีออนไลน์ปกติ (Audit Control Active)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> บันทึกข้อมูลอัตโนมัติ (LocalStorage Active)</span>
+                    <button onclick="resetDemoData()" class="text-red-500 hover:text-red-700 underline text-[11px]">รีเซ็ตข้อมูลจำลอง</button>
                 </div>
             </div>
 
+            <!-- ================= ฝั่งขวา: สมุดรายวัน + งบการเงิน & รายรับ POS (7 คอลัมน์) ================= -->
             <div class="lg:col-span-7 flex flex-col gap-6">
                 <!-- สมุดรายวันทั่วไป & ประวัติธุรกรรม -->
                 <section id="section-journal" class="bg-white p-6 rounded-3xl shadow-sm border border-red-100 flex flex-col">
                     <div class="flex flex-col justify-between items-start border-b border-red-100 pb-3 mb-4 gap-3">
-                        <h2 class="text-lg font-bold text-red-700 flex items-center gap-2"><span>📊</span> สมุดรายวันทั่วไป & ประวัติธุรกรรม</h2>
-                        <div class="flex flex-wrap items-center gap-2.5 bg-gray-50 p-3 rounded-2xl border border-gray-200/80 text-sm w-full justify-between shadow-sm">
+                        <div class="flex justify-between items-center w-full flex-wrap gap-2">
+                            <h2 class="text-lg font-bold text-red-700 flex items-center gap-2"><span>📊</span> สมุดรายวันทั่วไป (General Journal)</h2>
+                            <button onclick="exportJournalCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                                📥 Export CSV (Excel)
+                            </button>
+                        </div>
+                        
+                        <div class="flex flex-wrap items-center gap-2 bg-gray-50 p-3 rounded-2xl border border-gray-200/80 text-xs w-full justify-between shadow-sm">
                             <div class="flex items-center gap-2 flex-wrap">
-                                <span class="text-gray-700 font-bold">จากวันที่:</span>
-                                <input type="date" id="startDate" class="border border-gray-300 rounded-xl p-2 text-sm shadow-sm" value="2026-11-13">
-                                <span class="text-gray-700 font-bold pl-2">ถึง:</span>
-                                <input type="date" id="endDate" class="border border-gray-300 rounded-xl p-2 text-sm shadow-sm" value="2026-11-13">
+                                <span class="text-gray-700 font-bold">จาก:</span>
+                                <input type="date" id="startDate" onchange="filterJournalByDateRange()" class="border border-gray-300 rounded-xl p-1.5 text-xs shadow-sm">
+                                <span class="text-gray-700 font-bold">ถึง:</span>
+                                <input type="date" id="endDate" onchange="filterJournalByDateRange()" class="border border-gray-300 rounded-xl p-1.5 text-xs shadow-sm">
                             </div>
-                            <div class="flex gap-2">
-                                <button onclick="filterJournalByDateRange()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl font-bold transition shadow-sm">ค้นหา</button>
-                                <button onclick="resetDateFilter()" class="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-xl text-gray-700 font-semibold transition">ล้างค่า</button>
+                            <div class="flex gap-1.5">
+                                <button onclick="setQuickDateFilter('today')" class="bg-white hover:bg-red-50 border border-gray-300 px-3 py-1.5 rounded-xl text-gray-700 font-semibold transition">วันนี้</button>
+                                <button onclick="setQuickDateFilter('month')" class="bg-white hover:bg-red-50 border border-gray-300 px-3 py-1.5 rounded-xl text-gray-700 font-semibold transition">เดือนนี้</button>
+                                <button onclick="setQuickDateFilter('all')" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded-xl text-white font-bold transition shadow-sm">ทั้งหมด</button>
                             </div>
                         </div>
                     </div>
 
-                    <div class="overflow-x-auto max-h-[320px] rounded-2xl border border-gray-100 shadow-inner">
+                    <div class="overflow-x-auto max-h-[300px] rounded-2xl border border-gray-100 shadow-inner">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-red-50 text-red-900 text-sm uppercase font-bold sticky top-0 backdrop-blur-sm z-10">
-                                    <th class="p-3.5">รหัสธุรกรรม / วันที่</th>
-                                    <th class="p-3.5">บัญชีแยกประเภท (Dr. / Cr.)</th>
-                                    <th class="p-3.5 text-right">เดบิต (Dr)</th>
-                                    <th class="p-3.5 text-right">เครดิต (Cr)</th>
+                                <tr class="bg-red-50 text-red-900 text-xs uppercase font-bold sticky top-0 z-10">
+                                    <th class="p-3">รหัส / วันที่</th>
+                                    <th class="p-3">รายการเดบิต (Dr.) / เครดิต (Cr.)</th>
+                                    <th class="p-3 text-right">เดบิต (฿)</th>
+                                    <th class="p-3 text-right">เครดิต (฿)</th>
+                                    <th class="p-3 text-center w-16">Audit</th>
                                 </tr>
                             </thead>
-                            <tbody id="journalTableBody" class="text-sm divide-y divide-gray-100"></tbody>
+                            <tbody id="journalTableBody" class="text-xs divide-y divide-gray-100"></tbody>
                         </table>
                     </div>
 
-                    <div class="mt-4 bg-gray-50 p-4 rounded-2xl border border-gray-200 flex justify-between items-center text-sm font-bold shadow-sm">
-                        <span id="periodSummaryLabel" class="text-gray-700">สรุปยอดรวม (ช่วงวันที่เลือก):</span>
-                        <div class="flex gap-5">
+                    <div class="mt-4 bg-gray-50 p-3.5 rounded-2xl border border-gray-200 flex justify-between items-center text-xs font-bold shadow-sm flex-wrap gap-2">
+                        <span id="periodSummaryLabel" class="text-gray-700">สรุปยอดรวมสมุดรายวัน:</span>
+                        <div class="flex gap-4">
                             <span class="text-red-700">Dr: <span id="totalDebit">0.00</span> ฿</span>
-                            <span class="text-red-700">Cr: <span id="totalCredit">0.00</span> ฿ (Balanced ✓)</span>
+                            <span class="text-red-700">Cr: <span id="totalCredit">0.00</span> ฿</span>
+                            <span id="balanceStatusBadge" class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200">Balanced ✓</span>
                         </div>
                     </div>
                 </section>
 
-                <!-- งบการเงิน & รายรับจาก POS (ตามคำขอใหม่) -->
+                <!-- งบการเงิน & รายรับจาก POS -->
                 <section id="section-reports" class="bg-white p-6 rounded-3xl shadow-sm border border-red-100 flex flex-col">
                     <div class="flex justify-between items-center border-b border-red-100 pb-3 mb-4 flex-wrap gap-3">
                         <h2 class="text-lg font-bold text-red-700 flex items-center gap-2"><span>📈</span> งบการเงิน & สรุปรายรับจากระบบ POS</h2>
                         <div class="flex items-center gap-2">
-                            <!-- Filter เดือนและปี -->
-                            <select id="posFilterMonth" onchange="renderPosRevenueList()" class="border border-gray-300 rounded-xl px-3 py-1.5 text-sm font-bold text-red-700 bg-red-50/50 shadow-sm">
+                            <select id="posFilterMonth" onchange="onPeriodFilterChange()" class="border border-gray-300 rounded-xl px-3 py-1.5 text-xs font-bold text-red-700 bg-red-50/50 shadow-sm">
                                 <option value="11">พฤศจิกายน (11)</option>
                                 <option value="10">ตุลาคม (10)</option>
                                 <option value="09">กันยายน (09)</option>
                             </select>
-                            <select id="posFilterYear" onchange="renderPosRevenueList()" class="border border-gray-300 rounded-xl px-3 py-1.5 text-sm font-bold text-gray-700 bg-gray-50 shadow-sm">
+                            <select id="posFilterYear" onchange="onPeriodFilterChange()" class="border border-gray-300 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-700 bg-gray-50 shadow-sm">
                                 <option value="2026">2026</option>
                                 <option value="2025">2025</option>
                             </select>
@@ -377,63 +475,72 @@
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-                        <!-- ฝั่งซ้ายมือ: รายรับที่เชื่อมมาจาก POS (Mockup 30 วัน) -->
+                        <!-- ฝั่งซ้ายมือ: รายรับที่เชื่อมมาจาก POS -->
                         <div class="md:col-span-5 bg-gray-50/80 p-4 rounded-2xl border border-gray-200 flex flex-col">
                             <div class="flex justify-between items-center mb-2 pb-2 border-b">
-                                <span class="font-bold text-sm text-gray-800">🛒 รายรับจาก POS (30 วัน)</span>
+                                <span class="font-bold text-xs text-gray-800">🛒 รายรับจาก POS (รายวัน)</span>
                                 <span id="posTotalMonthlyRevenue" class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">0.00 ฿</span>
                             </div>
-                            <p class="text-xs text-gray-500 mb-2">💡 คลิกเลือกรายการแต่ละวันเพื่อดูรายละเอียดเชิงลึก</p>
-                            <!-- List 30 Days Scrollable -->
-                            <div id="pos-revenue-list-container" class="space-y-2 max-h-[280px] overflow-y-auto pr-1">
-                                <!-- Rendered via JavaScript -->
-                            </div>
+                            <p class="text-[11px] text-gray-500 mb-2">💡 คลิกวันที่เพื่อดูสรุปปิดกะ/ลิ้นชักเก็บเงิน</p>
+                            <div id="pos-revenue-list-container" class="space-y-2 max-h-[290px] overflow-y-auto pr-1"></div>
                         </div>
 
                         <!-- ฝั่งขวามือ: งบกำไรขาดทุน & งบดุลอัตโนมัติ -->
-                        <div class="md:col-span-7 space-y-4 max-h-[340px] overflow-y-auto pr-1">
+                        <div class="md:col-span-7 space-y-4">
                             <div class="border border-red-100 rounded-2xl p-4 bg-red-50/30 text-sm shadow-sm">
-                                <div class="flex justify-between items-center mb-2">
+                                <div class="flex justify-between items-center mb-2.5">
                                     <h3 class="font-bold text-red-900 text-sm">1. งบกำไรขาดทุน (Income Statement)</h3>
-                                    <div class="flex bg-gray-100 p-0.5 rounded-lg text-xs font-semibold">
-                                        <button onclick="switchReportPeriod('monthly')" id="rep-monthly" class="px-2.5 py-1 rounded-md bg-red-600 text-white font-bold shadow-sm transition">รายเดือน</button>
-                                        <button onclick="switchReportPeriod('yearly')" id="rep-yearly" class="px-2.5 py-1 rounded-md text-gray-700 transition">รายปี</button>
-                                    </div>
+                                    <span id="plPeriodTag" class="text-[11px] font-bold bg-red-600 text-white px-2.5 py-0.5 rounded-lg">พ.ย. 2026</span>
                                 </div>
                                 <div class="space-y-1.5 text-xs">
                                     <div class="flex justify-between font-bold">
-                                        <span>รายได้จากการขายสินค้า (Sales Revenue)</span>
-                                        <span id="plSales" class="text-emerald-700">+125,000.00 ฿</span>
+                                        <span>รายได้จากการขาย (POS Revenue)</span>
+                                        <span id="plSales" class="text-emerald-700">0.00 ฿</span>
+                                    </div>
+                                    <div class="flex justify-between text-amber-700 pl-3">
+                                        <span>หัก: รับคืนสินค้า / ใบลดหนี้ (CN)</span>
+                                        <span id="plContraRev">0.00 ฿</span>
                                     </div>
                                     <div class="flex justify-between text-gray-600 pl-3">
-                                        <span>หัก: ต้นทุนขายสินค้า (COGS)</span>
-                                        <span id="plCOGS">-75,000.00 ฿</span>
+                                        <span>หัก: ต้นทุนขายประมาณการ (COGS 65%)</span>
+                                        <span id="plCOGS">0.00 ฿</span>
                                     </div>
-                                    <div class="flex justify-between font-bold border-t pt-1">
+                                    <div class="flex justify-between font-bold border-t border-red-200/60 pt-1.5">
                                         <span>กำไรขั้นต้น (Gross Profit)</span>
-                                        <span id="plGrossProfit">50,000.00 ฿</span>
+                                        <span id="plGrossProfit">0.00 ฿</span>
                                     </div>
                                     <div class="flex justify-between text-gray-600 pl-3">
-                                        <span>หัก: ค่าใช้จ่ายดำเนินงาน & ร้าน</span>
+                                        <span>หัก: ค่าใช้จ่ายดำเนินงานร้าน (OPEX)</span>
                                         <span id="plDynamicExp">0.00 ฿</span>
                                     </div>
-                                    <div class="flex justify-between font-bold text-red-700 border-t pt-1.5 text-sm">
+                                    <div class="flex justify-between font-extrabold text-red-700 border-t border-red-200 pt-1.5 text-sm">
                                         <span>กำไรสุทธิ (Net Profit)</span>
-                                        <span id="plNetProfit">50,000.00 ฿</span>
+                                        <span id="plNetProfit">0.00 ฿</span>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="border border-red-100 rounded-2xl p-4 bg-white text-sm shadow-sm">
-                                <h3 class="font-bold text-red-900 text-sm mb-2">2. งบดุล / แสดงฐานะการเงิน (Balance Sheet)</h3>
-                                <div class="grid grid-cols-1 gap-2 text-xs">
-                                    <div class="bg-gray-50 p-2.5 rounded-xl border flex justify-between">
-                                        <span>สินทรัพย์รวม (เงินสด, ธนาคาร, สินค้าคงเหลือ)</span>
-                                        <span id="bsTotalAsset" class="font-bold text-gray-900">85,000 ฿</span>
+                                <div class="flex justify-between items-center mb-2.5">
+                                    <h3 class="font-bold text-red-900 text-sm">2. งบแสดงฐานะการเงิน (Balance Sheet)</h3>
+                                    <span id="bsBalancedBadge" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">สมดุล ✓</span>
+                                </div>
+                                <div class="space-y-1.5 text-xs">
+                                    <div class="bg-gray-50 p-2 rounded-xl border flex justify-between">
+                                        <span class="text-gray-600">เงินสด/ธนาคาร + ลูกหนี้ + ภาษีซื้อ + สินค้าคงเหลือ</span>
+                                        <span id="bsTotalAsset" class="font-bold text-gray-900">0.00 ฿</span>
                                     </div>
-                                    <div class="bg-gray-50 p-2.5 rounded-xl border flex justify-between">
-                                        <span>หนี้สินและส่วนทุนรวม (เจ้าหนี้การค้า + ทุน)</span>
-                                        <span id="bsTotalLE" class="font-bold text-gray-900">85,000 ฿</span>
+                                    <div class="bg-gray-50 p-2 rounded-xl border flex justify-between">
+                                        <span class="text-gray-600">เจ้าหนี้การค้า + ภาษีค้างนำส่ง (VAT/WHT)</span>
+                                        <span id="bsTotalLiab" class="font-bold text-gray-800">0.00 ฿</span>
+                                    </div>
+                                    <div class="bg-gray-50 p-2 rounded-xl border flex justify-between">
+                                        <span class="text-gray-600">ส่วนของเจ้าของ (ทุนยกมา + กำไรสุทธิ)</span>
+                                        <span id="bsTotalEquity" class="font-bold text-gray-800">0.00 ฿</span>
+                                    </div>
+                                    <div class="bg-red-50/70 p-2 rounded-xl border border-red-100 flex justify-between font-extrabold text-red-800">
+                                        <span>รวมหนี้สินและส่วนของเจ้าของ (L + E)</span>
+                                        <span id="bsTotalLE">0.00 ฿</span>
                                     </div>
                                 </div>
                             </div>
@@ -451,14 +558,12 @@
                 <h3 id="pos-modal-title" class="text-lg font-bold text-red-700">📊 รายละเอียดรายรับ POS ประจำวัน</h3>
                 <button onclick="closePosDetailModal()" class="text-gray-400 hover:text-gray-700 font-bold text-xl px-2">✕</button>
             </div>
-            <div id="pos-modal-content" class="space-y-3 text-sm text-gray-700 bg-gray-50 p-4 rounded-2xl border">
-                <!-- Data populated dynamically -->
-            </div>
+            <div id="pos-modal-content" class="space-y-3 text-sm text-gray-700 bg-gray-50 p-4 rounded-2xl border"></div>
             <button onclick="closePosDetailModal()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-2xl shadow transition text-sm">ปิดหน้าต่าง</button>
         </div>
     </div>
 
-    <!-- Modal Pop-up สำหรับแสดงตัวอย่างเอกสาร (Print / PDF) -->
+    <!-- Modal Pop-up สำหรับแสดงตัวอย่างเอกสาร (Print / PDF A4) -->
     <div id="doc-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
         <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl p-8 relative border border-red-200 space-y-6 max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b pb-3 no-print">
@@ -470,26 +575,28 @@
                 <div class="flex justify-between items-start border-b-2 border-red-700 pb-4">
                     <div>
                         <h1 class="text-2xl font-extrabold text-red-700 tracking-wide">PET'S STATION (สถานีสัตว์เลี้ยง)</h1>
-                        <p class="text-sm text-gray-600 mt-1">สุราษฎร์ธานี (ศูนย์จำหน่ายอาหารและอุปกรณ์สัตว์เลี้ยงปลีก-ส่ง)</p>
-                        <p class="text-xs text-gray-500">โทร: 0xx-xxx-xxxx | Email: Bankpetstation@gmail.com</p>
+                        <p class="text-sm text-gray-600 mt-1">อ.เมืองสุราษฎร์ธานี จ.สุราษฎร์ธานี (ศูนย์จำหน่ายอาหารและอุปกรณ์สัตว์เลี้ยงปลีก-ส่ง)</p>
+                        <p class="text-xs text-gray-500">เลขประจำตัวผู้เสียภาษีร้าน: 0845568001234 | Email: Bankpetstation@gmail.com</p>
                     </div>
                     <div class="text-right">
-                        <div id="doc-badge-type" class="bg-red-700 text-white font-bold px-4 py-2 rounded-xl text-lg shadow-sm">ใบกำกับภาษี / ใบเสร็จรับเงิน</div>
-                        <p class="text-xs text-gray-500 mt-2">เลขที่เอกสาร: <span id="print-doc-no" class="font-mono font-bold text-gray-800">TAX-202611001</span></p>
-                        <p class="text-xs text-gray-500">วันที่ออกเอกสาร: <span id="print-doc-date" class="font-medium">13 พ.ย. 2026</span></p>
+                        <div id="doc-badge-type" class="bg-red-700 text-white font-bold px-4 py-2 rounded-xl text-base shadow-sm">ใบกำกับภาษี / ใบเสร็จรับเงิน</div>
+                        <p class="text-xs text-gray-500 mt-2">เลขที่เอกสาร: <span id="print-doc-no" class="font-mono font-bold text-gray-800"></span></p>
+                        <p class="text-xs text-gray-500">วันที่ออกเอกสาร: <span id="print-doc-date" class="font-medium"></span></p>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-4 bg-gray-50 p-4 rounded-xl border text-sm">
                     <div>
                         <p class="font-bold text-gray-700">นามลูกค้า / ผู้ซื้อ:</p>
-                        <p id="print-customer-name" class="text-gray-900 font-semibold text-base mt-1">คุณสมชาย ใจดี (ลูกค้าฟาร์มแมว)</p>
-                        <p class="text-xs text-gray-500 mt-1">ที่อยู่: จังหวัดสุราษฎร์ธานี</p>
+                        <p id="print-customer-name" class="text-gray-900 font-semibold text-base mt-0.5"></p>
+                        <p class="text-xs text-gray-600 mt-0.5">เลขผู้เสียภาษี: <span id="print-customer-taxid" class="font-mono"></span></p>
+                        <p class="text-xs text-gray-500 mt-0.5">ที่อยู่: <span id="print-customer-addr"></span></p>
                     </div>
                     <div>
-                        <p class="font-bold text-gray-700">อ้างอิงรหัสธุรกรรมเดิม:</p>
-                        <p id="print-ref-id" class="text-gray-900 font-mono font-bold text-base mt-1">202611001</p>
-                        <p class="text-xs text-gray-500 mt-1">เงื่อนไขการชำระเงิน: เงินสด / โอนชำระทันที</p>
+                        <p class="font-bold text-gray-700">อ้างอิงเลขที่บิลเดิม:</p>
+                        <p id="print-ref-id" class="text-gray-900 font-mono font-bold text-base mt-0.5"></p>
+                        <p id="print-cn-reason-row" class="text-xs text-red-700 font-semibold mt-1 hidden">เหตุผล: <span id="print-cn-reason"></span></p>
+                        <p class="text-xs text-gray-500 mt-1">เงื่อนไขการชำระเงิน: เงินสด / โอนชำระ</p>
                     </div>
                 </div>
 
@@ -497,38 +604,38 @@
                     <thead>
                         <tr class="bg-gray-100 text-gray-800 uppercase font-bold text-xs">
                             <th class="border border-gray-300 p-3 text-center w-16">ลำดับ</th>
-                            <th class="border border-gray-300 p-3">รายการสินค้า / รายละเอียดการปรับปรุง</th>
-                            <th class="border border-gray-300 p-3 text-center w-24">จำนวน</th>
+                            <th class="border border-gray-300 p-3">รายการสินค้า / รายละเอียด</th>
+                            <th class="border border-gray-300 p-3 text-center w-20">จำนวน</th>
                             <th class="border border-gray-300 p-3 text-right w-32">ราคาต่อหน่วย</th>
                             <th class="border border-gray-300 p-3 text-right w-36">จำนวนเงิน (บาท)</th>
                         </tr>
                     </thead>
-                    <tbody id="print-items-tbody">
+                    <tbody>
                         <tr>
                             <td class="border border-gray-300 p-3 text-center">1</td>
-                            <td id="print-item-desc" class="border border-gray-300 p-3">รายการสินค้าตามรหัสอ้างอิงธุรกรรม Pet's Station</td>
+                            <td id="print-item-desc" class="border border-gray-300 p-3"></td>
                             <td class="border border-gray-300 p-3 text-center">1</td>
-                            <td id="print-unit-price" class="border border-gray-300 p-3 text-right">3,500.00</td>
-                            <td id="print-total-price" class="border border-gray-300 p-3 text-right font-bold">3,500.00</td>
+                            <td id="print-unit-price" class="border border-gray-300 p-3 text-right"></td>
+                            <td id="print-total-price" class="border border-gray-300 p-3 text-right font-bold"></td>
                         </tr>
                     </tbody>
                     <tfoot>
                         <tr>
-                            <td colspan="4" class="border border-gray-300 p-3 text-right font-bold text-gray-700">มูลค่าสินค้า / บริการรวมทั้งสิ้น:</td>
-                            <td id="print-subtotal" class="border border-gray-300 p-3 text-right font-bold">3,500.00</td>
+                            <td colspan="4" class="border border-gray-300 p-3 text-right font-bold text-gray-700">มูลค่าสินค้า / บริการ (ก่อน VAT):</td>
+                            <td id="print-subtotal" class="border border-gray-300 p-3 text-right font-bold"></td>
                         </tr>
                         <tr>
-                            <td colspan="4" class="border border-gray-300 p-3 text-right font-bold text-gray-700">ภาษีมูลค่าเพิ่ม (VAT 7%):</td>
-                            <td id="print-vat" class="border border-gray-300 p-3 text-right font-semibold">228.97</td>
+                            <td colspan="4" class="border border-gray-300 p-3 text-right font-bold text-gray-700">ภาษีมูลค่าเพิ่ม (<span id="print-vat-label">VAT 7%</span>):</td>
+                            <td id="print-vat" class="border border-gray-300 p-3 text-right font-semibold"></td>
                         </tr>
                         <tr>
                             <td colspan="4" class="border border-gray-300 p-3 text-right font-extrabold text-red-700 text-base">ยอดเงินสุทธิทั้งสิ้น (Grand Total):</td>
-                            <td id="print-grand-total" class="border border-gray-300 p-3 text-right font-extrabold text-red-700 text-base">3,500.00 ฿</td>
+                            <td id="print-grand-total" class="border border-gray-300 p-3 text-right font-extrabold text-red-700 text-base"></td>
                         </tr>
                     </tfoot>
                 </table>
 
-                <div class="grid grid-cols-2 gap-6 pt-8 text-center text-sm">
+                <div class="grid grid-cols-2 gap-6 pt-10 text-center text-sm">
                     <div class="border-t border-gray-400 pt-3">
                         <p class="font-semibold text-gray-700">ลงชื่อ .......................................................</p>
                         <p class="font-bold text-gray-900 mt-1">( ผู้รับเงิน / Cashier )</p>
@@ -536,96 +643,69 @@
                     </div>
                     <div class="border-t border-gray-400 pt-3">
                         <p class="font-semibold text-gray-700">ลงชื่อ .......................................................</p>
-                        <p class="font-bold text-gray-900 mt-1">( นักบัญชีตรวจสอบ / Accountant )</p>
+                        <p class="font-bold text-gray-900 mt-1">( ผู้มีอำนาจลงนาม / นักบัญชี )</p>
                         <p class="text-xs text-gray-500 mt-0.5">วันที่: ____/____/________</p>
                     </div>
                 </div>
             </div>
 
             <div class="flex gap-3 pt-2 no-print">
-                <button onclick="printCurrentDoc()" class="flex-1 bg-gray-800 hover:bg-black text-white font-bold py-3.5 rounded-xl shadow transition text-base">🖨️ พิมพ์เอกสาร (A4)</button>
-                <button onclick="downloadPdfDoc()" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-xl shadow transition text-base">📥 บันทึก PDF</button>
+                <button onclick="window.print()" class="flex-1 bg-gray-800 hover:bg-black text-white font-bold py-3.5 rounded-xl shadow transition text-base">🖨️ พิมพ์เอกสาร / บันทึกเป็น PDF (A4)</button>
+                <button onclick="closeDocModal()" class="px-6 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-3.5 rounded-xl transition text-base">ปิด</button>
             </div>
         </div>
     </div>
 
-    <!-- Modal สำหรับเพิ่มประเภทค่าใช้จ่ายใหม่ -->
+    <!-- Modal สำหรับเพิ่มหมวดหมู่ค่าใช้จ่ายใหม่ -->
     <div id="add-expense-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
         <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-6 relative border border-red-200 space-y-4">
             <div class="flex justify-between items-center border-b pb-3">
-                <h3 class="text-lg font-bold text-red-700">➕ เพิ่มเมนูค่าใช้จ่ายใหม่</h3>
+                <h3 class="text-lg font-bold text-red-700">➕ เพิ่มหมวดหมู่ค่าใช้จ่ายใหม่</h3>
                 <button onclick="closeAddExpenseModal()" class="text-gray-400 hover:text-gray-700 font-bold text-xl px-2">✕</button>
             </div>
             <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">ชื่อประเภทค่าใช้จ่าย</label>
-                <input type="text" id="newExpenseName" placeholder="เช่น ค่าบำรุงรักษาเครื่องจักร..." class="w-full border border-gray-300 rounded-2xl p-3 text-sm focus:ring-2 focus:ring-red-500 shadow-sm">
+                <label class="block text-sm font-semibold text-gray-700 mb-1">ชื่อหมวดหมู่ค่าใช้จ่าย</label>
+                <input type="text" id="newExpenseName" placeholder="เช่น ค่าอาหารแมวหน้าร้าน, ค่าซ่อมแอร์..." class="w-full border border-gray-300 rounded-2xl p-3 text-sm focus:ring-2 focus:ring-red-500 shadow-sm">
             </div>
-            <button onclick="submitNewExpenseCategory()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-2xl shadow transition">บันทึกเพิ่มเมนู</button>
+            <button onclick="submitNewExpenseCategory()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-2xl shadow transition">บันทึกเพิ่มหมวดหมู่</button>
         </div>
     </div>
 
-    <!-- ================= JavaScript ควบคุมระบบบัญชี ================= -->
+    <!-- ================= JavaScript ควบคุมระบบบัญชีคู่ (Double-Entry Engine) ================= -->
     <script>
+        const STORAGE_KEY = 'pets_station_accounting_v5';
+
         let registeredUsers = [
             { email: "bankpetstation@gmail.com", pass: "1234", name: "คุณแบงค์ (นักบัญชี)", role: "accountant" }
         ];
-
         let currentUser = null;
 
-        let journalEntries = [
-            { date: '2026-11-13', id: 'TX-2026-901', supplier: 'บริษัท จรัญกิจ (Imperial Paw)', account: 'สินค้าคงเหลือ (Inventory - Ministock)', creditAcc: 'ธนาคารร้าน', amount: 15000, type: 'procurement' },
-            { date: '2026-11-13', id: 'EXP-2026-089', supplier: 'ค่าไฟฟ้าประจำเดือน', account: 'ค่าไฟฟ้า (Expense)', creditAcc: 'เงินสด / ธนาคารร้าน', amount: 3500, type: 'expense' }
-        ];
-
-        let expenseOrderMockup = {
-            "TX-ORD-501": { itemsPreview: "- อาหารเม็ดแมว Imperial Paw (30 ถุง)\n- ขนมสุนัข Kinno รสเนื้อ (50 ซอง)\n- ทรายแมว Sanya Bentonite (20 ถุง)", amount: 35000 },
-            "TX-ORD-502": { itemsPreview: "- อาหารสุนัขโต Royal Canin (15 ถุง)\n- อาหารแมวสูตรพิเศษ Kinno (25 ถุง)\n- วิตามินบำรุงขน Omega 3 (40 แผง)", amount: 48200 },
-            "TX-ORD-503": { itemsPreview: "- ทรายแมว Sanya Bentonite 10L (80 ถุง)\n- อาหารเม็ดนิ่มสุนัข Palmy (40 ถุง)", amount: 29800 }
+        // ข้อมูลสั่งซื้อจำลอง (PO Mockup)
+        const purchaseOrderMockup = {
+            "TX-ORD-501": {
+                supplier: "บ. จรัญกิจ (Imperial Paw)",
+                itemsPreview: "- อาหารเม็ดแมว Imperial Paw (30 ถุง)\n- ขนมสุนัข Kinno รสเนื้อ (50 ซอง)\n- อาหารเปียกแมวคละรส (40 โหล)",
+                amount: 35000,
+                vatType: "EXEMPT"
+            },
+            "TX-ORD-502": {
+                supplier: "ศรีไพศาลอาหารสัตว์",
+                itemsPreview: "- อาหารสุนัขโต Royal Canin (15 ถุง)\n- อาหารแมว SmartHeart Gold (25 ถุง)\n- อาหารสุนัข Prowild (20 ถุง)",
+                amount: 48200,
+                vatType: "EXEMPT"
+            },
+            "TX-ORD-503": {
+                supplier: "Sanya Bentonite & ซันโปะ",
+                itemsPreview: "- ทรายแมว Sanya Bentonite 10L (80 ถุง)\n- ทรายแมวซันโปะ เต้าหู้ (60 ถุง)\n- กระบะทรายและชามอาหาร (20 ชุด)",
+                amount: 29800,
+                vatType: "INC7"
+            }
         };
 
-        // Mock-up ข้อมูลรายรับ POS 30 วัน
+        // โครงสร้างสมุดรายวันแบบบัญชีคู่จริง (lines: [{ side: 'Dr'|'Cr', account, category, amount }])
+        // category: 'cash' | 'inventory' | 'input_vat' | 'ap' | 'output_vat' | 'wht_payable' | 'contra_rev' | 'expense'
+        let journalEntries = [];
         let posRevenueMockupData = {};
-
-        function generatePosMockup30Days() {
-            const years = ["2025", "2026"];
-            const months = ["09", "10", "11"];
-            
-            years.forEach(y => {
-                months.forEach(m => {
-                    const daysInMonth = (m === '11') ? 30 : 31;
-                    for (let d = 1; d <= daysInMonth; d++) {
-                        const dayStr = String(d).padStart(2, '0');
-                        const dateKey = `${y}-${m}-${dayStr}`;
-                        
-                        // Random realistic values for pet shop POS
-                        const drawerOpens = Math.floor(Math.random() * 8) + 12; // 12-20 times
-                        const cashIns = Math.floor(Math.random() * 3) + 1; // 1-3 times
-                        const cashAmount = Math.floor(Math.random() * 2500) + 1500;
-                        const transferAmount = Math.floor(Math.random() * 4500) + 2000;
-                        const creditCardAmount = Math.floor(Math.random() * 1500) + 500;
-                        const receivableAmount = Math.floor(Math.random() * 1000);
-                        const transferCount = Math.floor(Math.random() * 5) + 3;
-                        const totalDiscount = Math.floor(Math.random() * 300) + 50;
-                        const totalTax = Math.floor((cashAmount + transferAmount + creditCardAmount) * 0.07);
-                        const totalDay = cashAmount + transferAmount + creditCardAmount + receivableAmount;
-
-                        posRevenueMockupData[dateKey] = {
-                            date: dateKey,
-                            drawerOpens: drawerOpens,
-                            cashIns: cashIns,
-                            cashAmount: cashAmount,
-                            transferAmount: transferAmount,
-                            creditCardAmount: creditCardAmount,
-                            receivableAmount: receivableAmount,
-                            transferCount: transferCount,
-                            totalDiscount: totalDiscount,
-                            totalTax: totalTax,
-                            totalDay: totalDay
-                        };
-                    }
-                });
-            });
-        }
 
         function getLocalTodayDateString() {
             const d = new Date();
@@ -635,6 +715,99 @@
             return `${year}-${month}-${day}`;
         }
 
+        function getInitialDemoEntries() {
+            const today = getLocalTodayDateString();
+            return [
+                {
+                    id: 'PUR-2026-001',
+                    date: today,
+                    ref: 'INV-JRK-8801',
+                    partner: 'บ. จรัญกิจ (Imperial Paw)',
+                    type: 'purchase',
+                    voided: false,
+                    lines: [
+                        { side: 'Dr', account: 'สินค้าคงเหลือ (Inventory - อาหารสัตว์ยกเว้น VAT)', category: 'inventory', amount: 15000 },
+                        { side: 'Cr', account: 'ธนาคารกสิกรไทย (0659252594 - ธัญวลัย)', category: 'cash', amount: 15000 }
+                    ]
+                },
+                {
+                    id: 'EXP-2026-001',
+                    date: today,
+                    ref: 'PEA-2026-11',
+                    partner: 'การไฟฟ้าส่วนภูมิภาค (PEA)',
+                    type: 'opex',
+                    voided: false,
+                    lines: [
+                        { side: 'Dr', account: 'ค่าไฟฟ้า (Expense)', category: 'expense', amount: 3500 },
+                        { side: 'Cr', account: 'ธนาคารกสิกรไทย (0659252594 - ธัญวลัย)', category: 'cash', amount: 3500 }
+                    ]
+                }
+            ];
+        }
+
+        function saveStateToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ journalEntries }));
+        }
+
+        function loadStateFromStorage() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.journalEntries)) {
+                        journalEntries = parsed.journalEntries;
+                        return;
+                    }
+                } catch (e) {}
+            }
+            journalEntries = getInitialDemoEntries();
+            saveStateToStorage();
+        }
+
+        function resetDemoData() {
+            if (!confirm('ต้องการรีเซ็ตข้อมูลสมุดรายวันกลับเป็นค่าเริ่มต้นใช่หรือไม่?')) return;
+            journalEntries = getInitialDemoEntries();
+            saveStateToStorage();
+            setQuickDateFilter('all');
+            updateFinancialStatements();
+        }
+
+        // สร้างข้อมูลจำลองรายรับ POS แบบ Deterministic (ค่าคงที่ต่อวัน ไม่เปลี่ยนทุกครั้งที่รีเฟรช)
+        function generatePosMockup30Days() {
+            const years = ["2025", "2026"];
+            const months = ["09", "10", "11"];
+            years.forEach(y => {
+                months.forEach(m => {
+                    const daysInMonth = (m === '11' || m === '09') ? 30 : 31;
+                    for (let d = 1; d <= daysInMonth; d++) {
+                        const dayStr = String(d).padStart(2, '0');
+                        const dateKey = `${y}-${m}-${dayStr}`;
+                        const seed = (parseInt(y) * 13 + parseInt(m) * 31 + d * 17) % 100;
+
+                        const drawerOpens = 12 + (seed % 9);
+                        const cashIns = 1 + (seed % 3);
+                        const cashAmount = 1600 + (seed * 23);
+                        const transferAmount = 2400 + (seed * 37);
+                        const creditCardAmount = 500 + ((seed * 19) % 1500);
+                        const receivableAmount = (seed % 5 === 0) ? 1200 : 0;
+                        const transferCount = 4 + (seed % 7);
+                        const totalDiscount = 50 + (seed * 3);
+                        const totalDay = cashAmount + transferAmount + creditCardAmount + receivableAmount;
+                        // ประมาณการสินค้าที่มี VAT (อุปกรณ์/ทรายแมว ~30% ของยอดขาย)
+                        const totalTax = Math.round((totalDay * 0.30) * (7 / 107));
+
+                        posRevenueMockupData[dateKey] = {
+                            date: dateKey,
+                            drawerOpens, cashIns, cashAmount, transferAmount,
+                            creditCardAmount, receivableAmount, transferCount,
+                            totalDiscount, totalTax, totalDay
+                        };
+                    }
+                });
+            });
+        }
+
+        // ================= ระบบ Login / Auth =================
         function togglePassword(inputId, eyeId) {
             const inputField = document.getElementById(inputId);
             const eyeIcon = document.getElementById(eyeId);
@@ -648,21 +821,19 @@
         }
 
         function switchAuthTab(tab) {
-            document.getElementById('form-login').classList.add('hidden');
-            document.getElementById('form-forgot').classList.add('hidden');
-            document.getElementById('form-otp-reset').classList.add('hidden');
-            document.getElementById('login-error-alert').classList.add('hidden');
-
+            ['form-login', 'form-forgot', 'form-otp-reset', 'login-error-alert'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
             document.getElementById('tab-login-btn').className = "flex-1 py-3 rounded-xl text-gray-600 transition hover:text-gray-900";
             document.getElementById('tab-forgot-btn').className = "flex-1 py-3 rounded-xl text-gray-600 transition hover:text-gray-900";
 
-            if(tab === 'login') {
+            if (tab === 'login') {
                 document.getElementById('form-login').classList.remove('hidden');
                 document.getElementById('tab-login-btn').className = "flex-1 py-3 rounded-xl bg-white text-red-700 shadow-sm transition font-bold";
-            } else if(tab === 'forgot') {
+            } else if (tab === 'forgot') {
                 document.getElementById('form-forgot').classList.remove('hidden');
                 document.getElementById('tab-forgot-btn').className = "flex-1 py-3 rounded-xl bg-white text-red-700 shadow-sm transition font-bold";
-            } else if(tab === 'otp-reset') {
+            } else if (tab === 'otp-reset') {
                 document.getElementById('form-otp-reset').classList.remove('hidden');
                 document.getElementById('tab-forgot-btn').className = "flex-1 py-3 rounded-xl bg-white text-red-700 shadow-sm transition font-bold";
             }
@@ -672,16 +843,14 @@
             e.preventDefault();
             const email = document.getElementById('login-email').value.trim().toLowerCase();
             const pass = document.getElementById('login-pass').value.trim();
-
             const found = registeredUsers.find(u => u.email.toLowerCase() === email && u.pass === pass);
-            if(found) {
+            if (found) {
                 currentUser = found;
                 document.getElementById('auth-wrapper').classList.add('hidden');
                 document.getElementById('current-user-display').innerText = `${found.name} (${found.email})`;
                 document.getElementById('app-accountant-content').classList.remove('hidden');
-                resetDateFilter();
-                updateFinancialStatements();
-                renderPosRevenueList();
+                setQuickDateFilter('all');
+                onPeriodFilterChange();
             } else {
                 document.getElementById('error-message-text').innerText = "อีเมลหรือรหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง";
                 document.getElementById('login-error-alert').classList.remove('hidden');
@@ -692,11 +861,9 @@
             e.preventDefault();
             const email = document.getElementById('forgot-email').value.trim().toLowerCase();
             const found = registeredUsers.find(u => u.email.toLowerCase() === email);
-
-            if(found) {
+            if (found) {
                 const newRandomPass = Math.floor(1000 + Math.random() * 9000).toString();
                 found.pass = newRandomPass;
-                alert(`[จำลองระบบส่งอีเมลสำเร็จ]\n- เจนรหัสผ่านใหม่ (${newRandomPass}) ส่งไปยัง ${email} สำเร็จ\n- 🚨 ส่งการแจ้งเตือนสำเนาไปที่เมลผู้ดูแลระบบ (Bankpetstation@gmail.com) เรียบร้อยแล้ว`);
                 document.getElementById('display-user-pass').innerText = newRandomPass;
                 switchAuthTab('otp-reset');
             } else {
@@ -713,210 +880,215 @@
             switchAuthTab('login');
         }
 
+        // ================= การสลับแท็บหลัก (3 แท็บใช้งานจริง) =================
         function switchMainTab(tab) {
-            document.getElementById('form-expense-container').classList.add('hidden');
-            document.getElementById('form-procurement-container').classList.add('hidden');
-            document.getElementById('form-tax-container').classList.add('hidden');
-            document.getElementById('section-journal').classList.add('hidden');
-
-            document.getElementById('btn-expense').className = "px-3.5 py-2 text-sm font-bold rounded-xl transition text-white hover:bg-red-700/80";
-            document.getElementById('btn-procurement').className = "px-3.5 py-2 text-sm font-bold rounded-xl transition text-white hover:bg-red-700/80";
-            document.getElementById('btn-tax').className = "px-3.5 py-2 text-sm font-bold rounded-xl transition text-white hover:bg-red-700/80";
-            document.getElementById('btn-reports').className = "px-3.5 py-2 text-sm font-bold rounded-xl transition text-white hover:bg-red-700/80";
-
-            if(tab === 'expense') {
-                document.getElementById('form-expense-container').classList.remove('hidden');
-                document.getElementById('section-journal').classList.remove('hidden');
-                document.getElementById('btn-expense').className = "px-3.5 py-2 text-sm font-bold rounded-xl transition bg-white text-red-700 shadow";
-            } else if(tab === 'procurement') {
-                document.getElementById('form-procurement-container').classList.remove('hidden');
-                document.getElementById('section-journal').classList.remove('hidden');
-                document.getElementById('btn-procurement').className = "px-3.5 py-2 text-sm font-bold rounded-xl transition bg-white text-red-700 shadow";
-            } else if(tab === 'tax') {
-                document.getElementById('form-tax-container').classList.remove('hidden');
-                document.getElementById('section-journal').classList.remove('hidden');
-                document.getElementById('btn-tax').className = "px-3.5 py-2 text-sm font-bold rounded-xl transition bg-white text-red-700 shadow";
-            } else if(tab === 'reports') {
-                document.getElementById('section-journal').classList.remove('hidden');
-                document.getElementById('btn-reports').className = "px-3.5 py-2 text-sm font-bold rounded-xl transition bg-white text-red-700 shadow";
-                updateFinancialStatements();
-                renderPosRevenueList();
-            }
+            const tabs = ['purchase', 'opex', 'tax'];
+            tabs.forEach(t => {
+                document.getElementById(`form-${t}-container`).classList.add('hidden');
+                document.getElementById(`btn-${t}`).className = "px-4 py-2 text-sm font-bold rounded-xl transition text-white hover:bg-red-700/80";
+            });
+            document.getElementById(`form-${tab}-container`).classList.remove('hidden');
+            document.getElementById(`btn-${tab}`).className = "px-4 py-2 text-sm font-bold rounded-xl transition bg-white text-red-700 shadow";
         }
 
-        // Render รายรับ POS ฝั่งซ้ายตาม Filter เดือนและปี (30 วัน)
-        function renderPosRevenueList() {
-            const selMonth = document.getElementById('posFilterMonth').value;
-            const selYear = document.getElementById('posFilterYear').value;
-            const container = document.getElementById('pos-revenue-list-container');
-            container.innerHTML = '';
-
-            let monthlySum = 0;
-            let countDays = 0;
-
-            for (let d = 1; d <= 31; d++) {
-                const dayStr = String(d).padStart(2, '0');
-                const key = `${selYear}-${selMonth}-${dayStr}`;
-                const data = posRevenueMockupData[key];
-
-                if (data) {
-                    countDays++;
-                    monthlySum += data.totalDay;
-                    const itemDiv = document.createElement('div');
-                    itemDiv.className = "bg-white p-3 rounded-xl border border-gray-200 hover:border-red-400 cursor-pointer transition shadow-xs flex justify-between items-center";
-                    itemDiv.onclick = () => openPosDetailModal(data);
-                    itemDiv.innerHTML = `
-                        <div>
-                            <div class="font-bold text-xs text-gray-800">📅 วันที่ ${d} ${getMonthNameTh(selMonth)} ${selYear}</div>
-                            <div class="text-[11px] text-gray-500">สด: ฿${data.cashAmount.toLocaleString()} | โอน: ฿${data.transferAmount.toLocaleString()}</div>
-                        </div>
-                        <div class="text-right">
-                            <div class="font-extrabold text-xs text-emerald-700">+฿${data.totalDay.toLocaleString()}</div>
-                            <div class="text-[10px] text-red-600 underline">ดูรายละเอียด</div>
-                        </div>
-                    `;
-                    container.appendChild(itemDiv);
+        // ================= แท็บ 1: ตรวจสอบรับสินค้า (Purchase & Inventory) =================
+        function loadPurchaseOrderMockup() {
+            const orderId = document.getElementById('purOrderId').value;
+            const customBox = document.getElementById('customSupplierBox');
+            if (orderId === 'CUSTOM') {
+                customBox.classList.remove('hidden');
+                document.getElementById('purchase-items-preview').innerText = '- รายการสั่งซื้อกำหนดเอง (ระบุยอดและ VAT ด้านล่าง)';
+                document.getElementById('purAmount').value = 0;
+            } else {
+                customBox.classList.add('hidden');
+                const mock = purchaseOrderMockup[orderId];
+                if (mock) {
+                    document.getElementById('purchase-items-preview').innerText = mock.itemsPreview;
+                    document.getElementById('purAmount').value = mock.amount;
+                    document.getElementById('purVatType').value = mock.vatType;
                 }
             }
-            document.getElementById('posTotalMonthlyRevenue0' in window ? '' : 'posTotalMonthlyRevenue').innerText = `${monthlySum.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿`;
+            updatePurchasePreviewCalc();
         }
 
-        function getMonthNameTh(m) {
-            const months = { "09": "กันยายน", "10": "ตุลาคม", "11": "พฤศจิกายน" };
-            return months[m] || m;
+        function togglePurchaseBankSelect() {
+            const payType = document.getElementById('purPayType').value;
+            document.getElementById('purBankContainer').style.opacity = payType === 'CREDIT' ? '0.4' : '1';
+            document.getElementById('purBankAcc').disabled = (payType === 'CREDIT');
         }
 
-        // เปิด Modal ดูรายละเอียดรายรับ POS ของวันนั้น
-        function openPosDetailModal(data) {
-            document.getElementById('pos-modal-title').innerText = `📊 รายละเอียดรายรับ POS ประจำวันที่ ${data.date}`;
-            document.getElementById('pos-modal-content').innerHTML = `
-                <div class="grid grid-cols-2 gap-2 text-xs">
-                    <div class="bg-white p-2.5 rounded-xl border">เปิดลิ้นชักเก็บเงิน: <b class="text-red-700">${data.drawerOpens} ครั้ง</b></div>
-                    <div class="bg-white p-2.5 rounded-xl border">การนำเงินเข้าเก๊ะ: <b class="text-red-700">${data.cashIns} ครั้ง</b></div>
-                    <div class="bg-white p-2.5 rounded-xl border">รับเงินสดรวม: <b class="text-gray-900">${data.cashAmount.toLocaleString()} ฿</b></div>
-                    <div class="bg-white p-2.5 rounded-xl border">รับเงินโอน QR: <b class="text-gray-900">${data.transferAmount.toLocaleString()} ฿</b></div>
-                    <div class="bg-white p-2.5 rounded-xl border">รับบัตรเครดิต: <b class="text-gray-900">${data.creditCardAmount.toLocaleString()} ฿</b></div>
-                    <div class="bg-white p-2.5 rounded-xl border">ลูกหนี้การค้า: <b class="text-gray-900">${data.receivableAmount.toLocaleString()} ฿</b></div>
-                    <div class="bg-white p-2.5 rounded-xl border">ชำระด้วยการโอน: <b class="text-blue-700">${data.transferCount} ครั้ง</b></div>
-                    <div class="bg-white p-2.5 rounded-xl border">รวมส่วนลดให้ลูกค้า: <b class="text-amber-600">${data.totalDiscount.toLocaleString()} ฿</b></div>
-                </div>
-                <div class="bg-red-50 p-3 rounded-xl border border-red-200 flex justify-between items-center text-sm font-bold text-red-900">
-                    <span>รวมภาษีมูลค่าเพิ่มคิดให้ (VAT 7%):</span>
-                    <span>${data.totalTax.toLocaleString()} ฿</span>
-                </div>
-                <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 flex justify-between items-center text-base font-extrabold text-emerald-900">
-                    <span>ยอดรายรับสุทธิประจำวัน:</span>
-                    <span>${data.totalDay.toLocaleString()} ฿</span>
-                </div>
+        function updatePurchasePreviewCalc() {
+            const rawAmt = parseFloat(document.getElementById('purAmount').value) || 0;
+            const vatType = document.getElementById('purVatType').value;
+            let goods = rawAmt, vat = 0, total = rawAmt;
+
+            if (vatType === 'INC7') {
+                vat = rawAmt * (7 / 107);
+                goods = rawAmt - vat;
+                total = rawAmt;
+            } else if (vatType === 'EXC7') {
+                goods = rawAmt;
+                vat = rawAmt * 0.07;
+                total = goods + vat;
+            }
+
+            document.getElementById('purCalcSummary').innerHTML = `
+                <span>ต้นทุนสินค้า: ${goods.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ฿</span>
+                <span>ภาษีซื้อ: ${vat.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ฿</span>
+                <span>สุทธิ: ${total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ฿</span>
             `;
-            document.getElementById('pos-detail-modal').classList.remove('hidden');
         }
 
-        function closePosDetailModal() {
-            document.getElementById('pos-detail-modal').classList.add('hidden');
+        function processPurchaseEntry() {
+            if (!document.getElementById('auditCheckQty').checked || !document.getElementById('auditCheckPrice').checked) {
+                alert('⚠️ กรุณาติ๊กยืนยันการตรวจสอบ 3-Way Matching ให้ครบก่อนลงบัญชี');
+                return;
+            }
+
+            const dateStr = document.getElementById('purDate').value || getLocalTodayDateString();
+            const vendorInv = document.getElementById('purVendorInv').value.trim() || 'NO-INV';
+            const orderId = document.getElementById('purOrderId').value;
+            const supplier = orderId === 'CUSTOM'
+                ? (document.getElementById('purCustomSupplier').value.trim() || 'ซัพพลายเออร์ทั่วไป')
+                : purchaseOrderMockup[orderId].supplier;
+            const vatType = document.getElementById('purVatType').value;
+            const rawAmt = parseFloat(document.getElementById('purAmount').value) || 0;
+            const payType = document.getElementById('purPayType').value;
+            const bankAcc = document.getElementById('purBankAcc').value;
+
+            if (rawAmt <= 0) {
+                alert('กรุณาระบุยอดเงินมากกว่า 0 บาท');
+                return;
+            }
+
+            let goods = rawAmt, vat = 0, total = rawAmt;
+            if (vatType === 'INC7') {
+                vat = Number((rawAmt * (7 / 107)).toFixed(2));
+                goods = Number((rawAmt - vat).toFixed(2));
+                total = rawAmt;
+            } else if (vatType === 'EXC7') {
+                goods = rawAmt;
+                vat = Number((rawAmt * 0.07).toFixed(2));
+                total = Number((goods + vat).toFixed(2));
+            }
+
+            const lines = [
+                { side: 'Dr', account: `สินค้าคงเหลือ (${orderId})`, category: 'inventory', amount: goods }
+            ];
+            if (vat > 0) {
+                lines.push({ side: 'Dr', account: 'ภาษีซื้อ (Input VAT 7%)', category: 'input_vat', amount: vat });
+            }
+            if (payType === 'PAID') {
+                lines.push({ side: 'Cr', account: bankAcc, category: 'cash', amount: total });
+            } else {
+                lines.push({ side: 'Cr', account: `เจ้าหนี้การค้า - ${supplier}`, category: 'ap', amount: total });
+            }
+
+            const newId = `PUR-${Date.now().toString().slice(-6)}`;
+            journalEntries.unshift({
+                id: newId, date: dateStr, ref: vendorInv, partner: supplier,
+                type: 'purchase', voided: false, lines
+            });
+
+            saveStateToStorage();
+            filterJournalByDateRange();
+            updateFinancialStatements();
+            alert(`✅ บันทึกรับสินค้า (${newId}) ลงสมุดรายวันสำเร็จ!\nยอดสุทธิ: ${total.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿`);
         }
 
-        function openAddExpenseModal() {
-            document.getElementById('add-expense-modal').classList.remove('hidden');
+        // ================= แท็บ 2: ค่าใช้จ่ายร้าน (OPEX & WHT) =================
+        function updateOpexCalc() {
+            const amount = parseFloat(document.getElementById('opexAmount').value) || 0;
+            const whtRate = parseFloat(document.getElementById('opexWhtRate').value) || 0;
+            const whtAmt = Number((amount * (whtRate / 100)).toFixed(2));
+            const netPay = Number((amount - whtAmt).toFixed(2));
+
+            document.getElementById('opexCalcSummary').innerHTML = `
+                <span>ยอดโอนจ่ายจริง: <b class="text-red-700">${netPay.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿</b></span>
+                <span>หัก ณ ที่จ่าย (${whtRate}%): <b>${whtAmt.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿</b></span>
+            `;
         }
 
+        function processOpexEntry() {
+            if (!document.getElementById('checkOpexMatch').checked) {
+                alert('⚠️ กรุณายืนยันตรวจสอบสลิปและใบเสร็จก่อนลงบัญชี');
+                return;
+            }
+            const dateStr = document.getElementById('opexDate').value || getLocalTodayDateString();
+            const ref = document.getElementById('opexRef').value.trim() || 'SLIP-OPEX';
+            const category = document.getElementById('expenseCategoryType').value;
+            const payee = document.getElementById('opexPayee').value.trim() || 'ผู้รับเงินทั่วไป';
+            const amount = parseFloat(document.getElementById('opexAmount').value) || 0;
+            const whtRate = parseFloat(document.getElementById('opexWhtRate').value) || 0;
+            const channel = document.getElementById('opexPaymentChannel').value;
+
+            if (amount <= 0) {
+                alert('กรุณาระบุยอดเงินมากกว่า 0 บาท');
+                return;
+            }
+
+            const whtAmt = Number((amount * (whtRate / 100)).toFixed(2));
+            const netPay = Number((amount - whtAmt).toFixed(2));
+
+            const lines = [
+                { side: 'Dr', account: `${category} (Expense)`, category: 'expense', amount: amount },
+                { side: 'Cr', account: channel, category: 'cash', amount: netPay }
+            ];
+            if (whtAmt > 0) {
+                lines.push({ side: 'Cr', account: `ภาษีหัก ณ ที่จ่ายค้างนำส่ง (${whtRate}%)`, category: 'wht_payable', amount: whtAmt });
+            }
+
+            const newId = `EXP-${Date.now().toString().slice(-6)}`;
+            journalEntries.unshift({
+                id: newId, date: dateStr, ref, partner: payee,
+                type: 'opex', voided: false, lines
+            });
+
+            saveStateToStorage();
+            filterJournalByDateRange();
+            updateFinancialStatements();
+            alert(`✅ บันทึกค่าใช้จ่าย "${category}" สำเร็จ!\nโอนจริง: ${netPay.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿${whtAmt > 0 ? ` (หัก ณ ที่จ่าย ${whtAmt.toLocaleString()} ฿)` : ''}`);
+        }
+
+        function openAddExpenseModal() { document.getElementById('add-expense-modal').classList.remove('hidden'); }
         function closeAddExpenseModal() {
             document.getElementById('add-expense-modal').classList.add('hidden');
             document.getElementById('newExpenseName').value = '';
         }
-
         function submitNewExpenseCategory() {
             const val = document.getElementById('newExpenseName').value.trim();
-            if(!val) {
-                alert('กรุณากรอกชื่อเมนูค่าใช้จ่าย');
-                return;
-            }
+            if (!val) return alert('กรุณากรอกชื่อหมวดหมู่ค่าใช้จ่าย');
             const sel = document.getElementById('expenseCategoryType');
             const opt = document.createElement('option');
             opt.value = val;
-            opt.textContent = val;
+            opt.textContent = `${val} (กำหนดเอง)`;
             sel.appendChild(opt);
             sel.value = val;
             closeAddExpenseModal();
-            alert(`เพิ่มเมนูค่าใช้จ่าย "${val}" เรียบร้อยแล้ว`);
         }
 
-        function loadExpenseOrderMockup() {
-            const txId = document.getElementById('expenseTxId').value;
-            const mock = expenseOrderMockup[txId];
-            if (mock) {
-                document.getElementById('expense-mockup-items-preview').innerText = mock.itemsPreview;
-                document.getElementById('expAmount').value = mock.amount;
-            }
-        }
-
-        function processExpenseBillApproval() {
-            const dateStr = document.getElementById('txDate').value || getLocalTodayDateString();
-            const category = document.getElementById('expenseCategoryType').value;
-            const bankVendor = document.getElementById('expenseBankVendor').value;
-            const accNo = document.getElementById('expenseAccountNo').value;
-            const amount = parseFloat(document.getElementById('auditAmount').value) || 0;
-            const channel = document.getElementById('auditPaymentChannel').value;
-
-            if(!document.getElementById('checkMatch').checked) {
-                alert('กรุณายืนยันตรวจสอบความถูกต้องของบิลก่อนลงบัญชี');
-                return;
-            }
-
-            journalEntries.unshift({
-                date: dateStr, 
-                id: `EXP-${Math.floor(Math.random()*8999+1000)}`, 
-                supplier: `จ่าย (${bankVendor} - ${accNo})`,
-                account: `${category} (Expense)`,
-                creditAcc: channel, 
-                amount: amount, 
-                type: "expense"
-            });
-
-            filterJournalByDateRange();
-            updateFinancialStatements();
-            alert(`🎉 ลงบัญชีค่าใช้จ่าย "${category}" สำเร็จ!\n- ยอดเงิน: ${amount.toLocaleString()} ฿\n- ช่องทาง: ${channel}`);
-        }
-
-        function processExpenseEntry() {
-            const bankSelect = document.getElementById('expenseBankAcc').value;
-            const [bankCode, bankNo, bankOwner] = bankSelect.split(':');
-            const txOrdId = document.getElementById('expenseTxId').value;
-            const refNo = document.getElementById('expRefNo').value;
-            const totalAmount = parseFloat(document.getElementById('expAmount').value) || 0;
-            const todayStr = getLocalTodayDateString();
-
-            let vatAmount = totalAmount * (7 / 107);
-            let netGoodsAmount = totalAmount - vatAmount;
-
-            journalEntries.unshift({
-                date: todayStr, id: refNo, supplier: `สั่งซื้อสินค้าเข้าร้าน (${txOrdId})`,
-                account: `Dr. ซื้อสินค้า (${netGoodsAmount.toFixed(2)} ฿) & ภาษีซื้อ VAT 7% (${vatAmount.toFixed(2)} ฿)`,
-                creditAcc: `Cr. ${bankCode} (${bankNo} - ${bankOwner})`,
-                amount: totalAmount, type: "procurement"
-            });
-
-            filterJournalByDateRange();
-            updateFinancialStatements();
-            alert(`🎉 ลงบัญชีอัตโนมัติสำเร็จ!\n- บัญชีโอน: ${bankCode} (${bankNo})\n- ยอดรวมสุทธิ: ${totalAmount.toLocaleString()} ฿`);
+        // ================= แท็บ 3: ออกใบเสร็จ / ใบกำกับภาษี / ใบลดหนี้ (CN) =================
+        function toggleTaxDocFields() {
+            const docType = document.getElementById('taxDocType').value;
+            document.getElementById('cnReasonBox').classList.toggle('hidden', docType !== 'CN');
         }
 
         function onTaxTransactionSelected() {
             const dropdown = document.getElementById('taxRefIdDropdown');
-            const selectedOpt = dropdown.options[dropdown.selectedIndex];
-            const customerName = selectedOpt.getAttribute('data-customer');
-            const amountVal = selectedOpt.getAttribute('data-amount');
-
-            document.getElementById('taxCustomer').value = customerName;
-            document.getElementById('taxAmount').value = amountVal;
+            const opt = dropdown.options[dropdown.selectedIndex];
+            if (!opt) return;
+            document.getElementById('taxCustomer').value = opt.getAttribute('data-customer') || '';
+            document.getElementById('taxCustomerTaxId').value = opt.getAttribute('data-taxid') || '';
+            document.getElementById('taxCustomerAddr').value = opt.getAttribute('data-addr') || '';
+            document.getElementById('taxAmount').value = opt.getAttribute('data-amount') || 0;
         }
 
         function filterTaxTransactions() {
-            const keyword = document.getElementById('taxSearchInput').value.trim();
+            const keyword = document.getElementById('taxSearchInput').value.trim().toLowerCase();
             const dropdown = document.getElementById('taxRefIdDropdown');
-            for(let i=0; i<dropdown.options.length; i++) {
+            for (let i = 0; i < dropdown.options.length; i++) {
                 const opt = dropdown.options[i];
-                if(opt.value.includes(keyword) || opt.text.includes(keyword)) {
+                if (opt.value.toLowerCase().includes(keyword) || opt.text.toLowerCase().includes(keyword)) {
                     dropdown.selectedIndex = i;
                     onTaxTransactionSelected();
                     break;
@@ -926,72 +1098,131 @@
 
         function generateTaxDocument() {
             const docType = document.getElementById('taxDocType').value;
+            const vatMode = document.getElementById('taxVatMode').value;
             const dropdown = document.getElementById('taxRefIdDropdown');
+            const selectedOpt = dropdown.options[dropdown.selectedIndex];
             const refId = dropdown.value;
-            const customer = document.getElementById('taxCustomer').value;
+            const itemsDesc = selectedOpt.getAttribute('data-items') || `รายการสินค้าตามบิลอ้างอิง ${refId}`;
+            const customer = document.getElementById('taxCustomer').value.trim() || 'ลูกค้าทั่วไป';
+            const taxId = document.getElementById('taxCustomerTaxId').value.trim() || '-';
+            const addr = document.getElementById('taxCustomerAddr').value.trim() || 'จ.สุราษฎร์ธานี';
             const amount = parseFloat(document.getElementById('taxAmount').value) || 0;
+            const cnReason = document.getElementById('cnReason').value.trim();
             const todayStr = getLocalTodayDateString();
 
-            let docTypeNameTh = docType === 'RECEIPT' ? 'ใบเสร็จรับเงิน (Cash Receipt)' : (docType === 'TAX_INVOICE' ? 'ใบกำกับภาษีเต็มรูปแบบ (Tax Invoice)' : 'ใบลดหนี้ / เพิ่มหนี้ (Credit / Debit Note - CN)');
-            
-            document.getElementById('modal-doc-title').innerText = `📄 ตัวอย่างเอกสาร: ${docTypeNameTh} (ขนาด A4)`;
-            document.getElementById('doc-badge-type').innerText = docTypeNameTh;
-            document.getElementById('print-doc-no').innerText = `${docType}-${refId}`;
+            if (amount <= 0) return alert('กรุณาระบุยอดเงินมากกว่า 0 บาท');
+
+            const titles = {
+                RECEIPT: 'ใบเสร็จรับเงิน (Cash Receipt)',
+                TAX_INVOICE: 'ใบกำกับภาษี / ใบเสร็จรับเงิน (Tax Invoice)',
+                CN: 'ใบลดหนี้ (Credit Note - CN)'
+            };
+
+            const vatCalc = vatMode === 'VAT7' ? Number((amount * (7 / 107)).toFixed(2)) : 0;
+            const subtotalCalc = Number((amount - vatCalc).toFixed(2));
+            const docNo = `${docType === 'RECEIPT' ? 'RC' : (docType === 'TAX_INVOICE' ? 'TAX' : 'CN')}-${refId}`;
+
+            document.getElementById('modal-doc-title').innerText = `📄 ตัวอย่างเอกสาร: ${titles[docType]}`;
+            document.getElementById('doc-badge-type').innerText = titles[docType];
+            document.getElementById('print-doc-no').innerText = docNo;
             document.getElementById('print-doc-date').innerText = todayStr;
             document.getElementById('print-customer-name').innerText = customer;
+            document.getElementById('print-customer-taxid').innerText = taxId;
+            document.getElementById('print-customer-addr').innerText = addr;
             document.getElementById('print-ref-id').innerText = refId;
-            document.getElementById('print-item-desc').innerText = `รายการอ้างอิงธุรกรรมระบบ Pet's Station (Ref: ${refId})`;
-            
-            let vatCalc = docType === 'TAX_INVOICE' ? amount * (7 / 107) : 0;
-            let subtotalCalc = amount - vatCalc;
+            document.getElementById('print-item-desc').innerText = docType === 'CN' ? `ลดหนี้/คืนสินค้า: ${itemsDesc}` : itemsDesc;
 
-            document.getElementById('print-unit-price').innerText = amount.toLocaleString('en-US', { minimumFractionDigits: 2 });
-            document.getElementById('print-total-price').innerText = amount.toLocaleString('en-US', { minimumFractionDigits: 2 });
+            const cnRow = document.getElementById('print-cn-reason-row');
+            if (docType === 'CN') {
+                cnRow.classList.remove('hidden');
+                document.getElementById('print-cn-reason').innerText = cnReason;
+            } else {
+                cnRow.classList.add('hidden');
+            }
+
+            document.getElementById('print-unit-price').innerText = subtotalCalc.toLocaleString('en-US', { minimumFractionDigits: 2 });
+            document.getElementById('print-total-price').innerText = subtotalCalc.toLocaleString('en-US', { minimumFractionDigits: 2 });
             document.getElementById('print-subtotal').innerText = subtotalCalc.toLocaleString('en-US', { minimumFractionDigits: 2 });
+            document.getElementById('print-vat-label').innerText = vatMode === 'VAT7' ? 'VAT 7%' : 'ยกเว้น VAT 0%';
             document.getElementById('print-vat').innerText = vatCalc.toLocaleString('en-US', { minimumFractionDigits: 2 });
             document.getElementById('print-grand-total').innerText = amount.toLocaleString('en-US', { minimumFractionDigits: 2 }) + " ฿";
 
             document.getElementById('doc-modal').classList.remove('hidden');
 
-            if (docType !== 'RECEIPT') {
+            // เฉพาะใบลดหนี้ (CN) เท่านั้นที่ต้องลงรายการปรับลดยอดขายในสมุดรายวัน (ใบเสร็จ/ใบกำกับภาษีออกตามยอด POS ที่มีอยู่แล้ว เพื่อไม่ให้นับรายได้ซ้ำ)
+            if (docType === 'CN') {
+                const lines = [
+                    { side: 'Dr', account: `รับคืนสินค้า / ใบลดหนี้ (${refId})`, category: 'contra_rev', amount: subtotalCalc }
+                ];
+                if (vatCalc > 0) {
+                    lines.push({ side: 'Dr', account: 'ภาษีขายลดลง (Output VAT - CN)', category: 'output_vat', amount: vatCalc });
+                }
+                lines.push({ side: 'Cr', account: 'เงินสดหน้าร้าน / คืนเงินลูกค้า', category: 'cash', amount: amount });
+
                 journalEntries.unshift({
-                    date: todayStr, id: `TAX-${refId}`,
-                    supplier: `${customer} (${docType})`,
-                    account: docType === 'CN' ? 'ใบลดหนี้ (Contra Revenue)' : 'รายได้จากการขายสินค้า (Sales Revenue)',
-                    creditAcc: 'ภาษีขายและลูกหนี้การค้า', amount: amount, type: "tax"
+                    id: `CN-${Date.now().toString().slice(-5)}`,
+                    date: todayStr, ref: docNo, partner: customer,
+                    type: 'cn', voided: false, lines
                 });
 
+                saveStateToStorage();
                 filterJournalByDateRange();
                 updateFinancialStatements();
             }
         }
 
-        function closeDocModal() {
-            document.getElementById('doc-modal').classList.add('hidden');
-        }
+        function closeDocModal() { document.getElementById('doc-modal').classList.add('hidden'); }
 
-        function printCurrentDoc() {
-            window.print();
-        }
-
-        function downloadPdfDoc() {
-            alert('📥 สร้างและดาวน์โหลดไฟล์ PDF เอกสาร A4 สำเร็จ!');
-            closeDocModal();
+        // ================= สมุดรายวันทั่วไป + Audit Void + Export CSV =================
+        function setQuickDateFilter(mode) {
+            const today = getLocalTodayDateString();
+            if (mode === 'today') {
+                document.getElementById('startDate').value = today;
+                document.getElementById('endDate').value = today;
+            } else if (mode === 'month') {
+                const ym = today.slice(0, 7);
+                document.getElementById('startDate').value = `${ym}-01`;
+                document.getElementById('endDate').value = `${ym}-31`;
+            } else {
+                document.getElementById('startDate').value = '2025-01-01';
+                document.getElementById('endDate').value = '2026-12-31';
+            }
+            filterJournalByDateRange();
         }
 
         function filterJournalByDateRange() {
-            const start = document.getElementById('startDate').value;
-            const end = document.getElementById('endDate').value;
+            const start = document.getElementById('startDate').value || '2000-01-01';
+            const end = document.getElementById('endDate').value || '2099-12-31';
             const filtered = journalEntries.filter(item => item.date >= start && item.date <= end);
             renderJournalTable(filtered);
-            document.getElementById('periodSummaryLabel').innerText = `สรุปยอดรวม (ช่วงวันที่ ${start} ถึง ${end}):`;
+            document.getElementById('periodSummaryLabel').innerText = `สรุปยอด (${filtered.length} รายการ | ${start} ถึง ${end}):`;
         }
 
-        function resetDateFilter() {
-            const todayStr = getLocalTodayDateString();
-            document.getElementById('startDate').value = todayStr;
-            document.getElementById('endDate').value = todayStr;
+        function voidJournalEntry(entryId) {
+            const target = journalEntries.find(e => e.id === entryId);
+            if (!target || target.voided) return;
+            if (!confirm(`ยืนยันการกลับรายการ (Void/Reversing Entry) สำหรับ ${entryId}?\n(ตามหลัก Audit จะไม่ลบประวัติเดิม แต่จะสร้างรายการกลับด้านแทน)`)) return;
+
+            target.voided = true;
+            const reversedLines = target.lines.map(l => ({
+                ...l,
+                side: l.side === 'Dr' ? 'Cr' : 'Dr',
+                account: `[กลับรายการ] ${l.account}`
+            }));
+
+            journalEntries.unshift({
+                id: `REV-${entryId}`,
+                date: getLocalTodayDateString(),
+                ref: `VOID-${target.ref}`,
+                partner: target.partner,
+                type: 'reversal',
+                voided: true,
+                lines: reversedLines
+            });
+
+            saveStateToStorage();
             filterJournalByDateRange();
+            updateFinancialStatements();
         }
 
         function renderJournalTable(dataArray) {
@@ -999,72 +1230,241 @@
             tbody.innerHTML = '';
             let tDebit = 0, tCredit = 0;
 
-            dataArray.forEach(item => {
-                const formatted = item.amount.toLocaleString('en-US', { minimumFractionDigits: 2 });
-                tDebit += item.amount; tCredit += item.amount;
+            if (dataArray.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-gray-400">ไม่พบรายการในช่วงวันที่เลือก</td></tr>`;
+            }
+
+            dataArray.forEach(entry => {
+                const drLines = entry.lines.filter(l => l.side === 'Dr');
+                const crLines = entry.lines.filter(l => l.side === 'Cr');
+                const entryDrSum = drLines.reduce((s, l) => s + l.amount, 0);
+                const entryCrSum = crLines.reduce((s, l) => s + l.amount, 0);
+                tDebit += entryDrSum;
+                tCredit += entryCrSum;
+
+                const descHtml = [
+                    ...drLines.map(l => `<div class="font-bold text-red-700">Dr. ${l.account} <span class="text-gray-400 font-normal">(${l.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })})</span></div>`),
+                    ...crLines.map(l => `<div class="text-gray-600 pl-3">Cr. ${l.account} <span class="text-gray-400">(${l.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })})</span></div>`)
+                ].join('');
 
                 const row = document.createElement('tr');
-                row.className = 'hover:bg-gray-50';
+                row.className = entry.voided ? 'bg-gray-50/70 opacity-65' : 'hover:bg-red-50/20';
                 row.innerHTML = `
-                    <td class="p-3.5"><div class="font-bold text-gray-900 text-sm">${item.id}</div><div class="text-xs text-gray-500">${item.date} (${item.supplier})</div></td>
-                    <td class="p-3.5"><div class="font-bold text-red-700 text-sm">${item.account}</div><div class="text-xs text-gray-500 pl-3">${item.creditAcc}</div></td>
-                    <td class="p-3.5 text-right font-bold text-gray-900 text-sm">${formatted}</td>
-                    <td class="p-3.5 text-right font-bold text-gray-900 text-sm">${formatted}</td>
+                    <td class="p-3 align-top">
+                        <div class="font-bold text-gray-900">${entry.id}</div>
+                        <div class="text-[11px] text-gray-500">${entry.date}</div>
+                        <div class="text-[11px] text-gray-400 truncate max-w-[130px]" title="${entry.partner}">${entry.partner}</div>
+                    </td>
+                    <td class="p-3 align-top space-y-0.5">${descHtml}</td>
+                    <td class="p-3 text-right align-top font-bold text-gray-900">${entryDrSum.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+                    <td class="p-3 text-right align-top font-bold text-gray-900">${entryCrSum.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+                    <td class="p-3 text-center align-top">
+                        ${entry.voided
+                            ? '<span class="text-[10px] text-gray-400 font-semibold">กลับแล้ว</span>'
+                            : `<button onclick="voidJournalEntry('${entry.id}')" class="text-[11px] text-red-600 hover:bg-red-50 px-2 py-1 rounded-lg border border-red-200 font-bold" title="กลับรายการตามหลัก Audit">Void</button>`
+                        }
+                    </td>
                 `;
                 tbody.appendChild(row);
             });
 
             document.getElementById('totalDebit').innerText = tDebit.toLocaleString('en-US', { minimumFractionDigits: 2 });
             document.getElementById('totalCredit').innerText = tCredit.toLocaleString('en-US', { minimumFractionDigits: 2 });
+            const isBalanced = Math.abs(tDebit - tCredit) < 0.01;
+            const badge = document.getElementById('balanceStatusBadge');
+            badge.innerText = isBalanced ? 'Balanced ✓' : 'Unbalanced ✗';
+            badge.className = isBalanced
+                ? 'text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200'
+                : 'text-red-700 bg-red-50 px-2 py-0.5 rounded-lg border border-red-200';
         }
 
-        let currentReportMode = 'monthly';
-        function switchReportPeriod(mode) {
-            currentReportMode = mode;
-            const btnM = document.getElementById('rep-monthly');
-            const btnY = document.getElementById('rep-yearly');
-            if(mode === 'monthly') {
-                btnM.className = "px-2.5 py-1 rounded-md bg-red-600 text-white font-bold shadow-sm transition";
-                btnY.className = "px-2.5 py-1 rounded-md text-gray-700 transition";
-            } else {
-                btnY.className = "px-2.5 py-1 rounded-md bg-red-600 text-white font-bold shadow-sm transition";
-                btnM.className = "px-2.5 py-1 rounded-md text-gray-700 transition";
-            }
+        function exportJournalCSV() {
+            let csv = "\uFEFFรหัสรายการ,วันที่,อ้างอิง,คู่ค้า,ฝั่งบัญชี,ชื่อบัญชี,จำนวนเงิน\n";
+            journalEntries.forEach(e => {
+                e.lines.forEach(l => {
+                    csv += `"${e.id}","${e.date}","${e.ref}","${e.partner}","${l.side}","${l.account}",${l.amount.toFixed(2)}\n`;
+                });
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `PetsStation_Journal_${getLocalTodayDateString()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // ================= รายรับ POS & งบการเงินสมดุล (Double-Entry) =================
+        function getMonthNameTh(m) {
+            return { "09": "กันยายน", "10": "ตุลาคม", "11": "พฤศจิกายน" }[m] || m;
+        }
+
+        function onPeriodFilterChange() {
+            renderPosRevenueList();
             updateFinancialStatements();
         }
 
-        function updateFinancialStatements() {
-            let totalInventory = 0, totalAP = 0, totalExpenses = 0;
-            journalEntries.forEach(item => {
-                if(item.type === 'procurement') {
-                    totalInventory += item.amount;
-                    if(item.creditAcc.includes('เจ้าหนี้')) totalAP += item.amount;
-                } else if(item.type === 'expense') {
-                    totalExpenses += item.amount;
+        function getSelectedMonthPosSummary() {
+            const selMonth = document.getElementById('posFilterMonth').value;
+            const selYear = document.getElementById('posFilterYear').value;
+            let totalSales = 0, totalCashAndBank = 0, totalAR = 0, totalOutputVat = 0;
+
+            for (let d = 1; d <= 31; d++) {
+                const key = `${selYear}-${selMonth}-${String(d).padStart(2, '0')}`;
+                const data = posRevenueMockupData[key];
+                if (data) {
+                    totalSales += data.totalDay;
+                    totalCashAndBank += (data.cashAmount + data.transferAmount + data.creditCardAmount);
+                    totalAR += data.receivableAmount;
+                    totalOutputVat += data.totalTax;
                 }
+            }
+            return { selMonth, selYear, totalSales, totalCashAndBank, totalAR, totalOutputVat };
+        }
+
+        function renderPosRevenueList() {
+            const selMonth = document.getElementById('posFilterMonth').value;
+            const selYear = document.getElementById('posFilterYear').value;
+            const container = document.getElementById('pos-revenue-list-container');
+            container.innerHTML = '';
+
+            let monthlySum = 0;
+            for (let d = 1; d <= 31; d++) {
+                const dayStr = String(d).padStart(2, '0');
+                const key = `${selYear}-${selMonth}-${dayStr}`;
+                const data = posRevenueMockupData[key];
+                if (data) {
+                    monthlySum += data.totalDay;
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = "bg-white p-2.5 rounded-xl border border-gray-200 hover:border-red-400 cursor-pointer transition flex justify-between items-center";
+                    itemDiv.onclick = () => openPosDetailModal(data);
+                    itemDiv.innerHTML = `
+                        <div>
+                            <div class="font-bold text-xs text-gray-800">📅 ${d} ${getMonthNameTh(selMonth)} ${selYear}</div>
+                            <div class="text-[11px] text-gray-500">สด: ฿${data.cashAmount.toLocaleString()} | โอน: ฿${data.transferAmount.toLocaleString()}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-extrabold text-xs text-emerald-700">+฿${data.totalDay.toLocaleString()}</div>
+                            <div class="text-[10px] text-red-600 underline">ดูสรุปกะ</div>
+                        </div>
+                    `;
+                    container.appendChild(itemDiv);
+                }
+            }
+            document.getElementById('posTotalMonthlyRevenue').innerText = `${monthlySum.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿`;
+        }
+
+        function openPosDetailModal(data) {
+            document.getElementById('pos-modal-title').innerText = `📊 รายละเอียดปิดกะ POS วันที่ ${data.date}`;
+            document.getElementById('pos-modal-content').innerHTML = `
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="bg-white p-2.5 rounded-xl border">เปิดลิ้นชักเก็บเงิน: <b class="text-red-700">${data.drawerOpens} ครั้ง</b></div>
+                    <div class="bg-white p-2.5 rounded-xl border">นำเงินเข้าเก๊ะ: <b class="text-red-700">${data.cashIns} ครั้ง</b></div>
+                    <div class="bg-white p-2.5 rounded-xl border">รับเงินสด: <b class="text-gray-900">${data.cashAmount.toLocaleString()} ฿</b></div>
+                    <div class="bg-white p-2.5 rounded-xl border">รับโอน QR: <b class="text-gray-900">${data.transferAmount.toLocaleString()} ฿</b></div>
+                    <div class="bg-white p-2.5 rounded-xl border">รับบัตรเครดิต: <b class="text-gray-900">${data.creditCardAmount.toLocaleString()} ฿</b></div>
+                    <div class="bg-white p-2.5 rounded-xl border">ลูกหนี้การค้า: <b class="text-gray-900">${data.receivableAmount.toLocaleString()} ฿</b></div>
+                    <div class="bg-white p-2.5 rounded-xl border">จำนวนครั้งโอน: <b class="text-blue-700">${data.transferCount} ครั้ง</b></div>
+                    <div class="bg-white p-2.5 rounded-xl border">ส่วนลดลูกค้า: <b class="text-amber-600">${data.totalDiscount.toLocaleString()} ฿</b></div>
+                </div>
+                <div class="bg-red-50 p-3 rounded-xl border border-red-200 flex justify-between items-center text-xs font-bold text-red-900">
+                    <span>ประมาณการภาษีขาย (เฉพาะสินค้ามี VAT 7%):</span>
+                    <span>${data.totalTax.toLocaleString()} ฿</span>
+                </div>
+                <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 flex justify-between items-center text-sm font-extrabold text-emerald-900">
+                    <span>ยอดรายรับสุทธิประจำวัน:</span>
+                    <span>${data.totalDay.toLocaleString()} ฿</span>
+                </div>
+            `;
+            document.getElementById('pos-detail-modal').classList.remove('hidden');
+        }
+
+        function closePosDetailModal() { document.getElementById('pos-detail-modal').classList.add('hidden'); }
+
+        function updateFinancialStatements() {
+            const pos = getSelectedMonthPosSummary();
+            document.getElementById('plPeriodTag').innerText = `${getMonthNameTh(pos.selMonth)} ${pos.selYear}`;
+
+            // ทุนยกมาเริ่มต้น (Opening Balances): เงินสด/ธนาคาร 200,000 + สินค้าคงเหลือ 300,000 = ทุน 500,000
+            let cash = 200000 + pos.totalCashAndBank;
+            let ar = pos.totalAR;
+            let inventory = 300000;
+            let inputVat = 0;
+
+            let ap = 0;
+            let outputVat = pos.totalOutputVat;
+            let whtPayable = 0;
+            const openingEquity = 500000;
+
+            // ยอดขายสุทธิก่อน VAT ขาย
+            const salesExVat = pos.totalSales - pos.totalOutputVat;
+            let contraRev = 0;
+            let opex = 0;
+
+            // รวมผลกระทบจากสมุดรายวันทั้งหมดตามหลักบัญชีคู่ (Dr/Cr)
+            journalEntries.forEach(entry => {
+                entry.lines.forEach(line => {
+                    const sign = line.side === 'Dr' ? 1 : -1;
+                    switch (line.category) {
+                        case 'cash': cash += sign * line.amount; break;
+                        case 'inventory': inventory += sign * line.amount; break;
+                        case 'input_vat': inputVat += sign * line.amount; break;
+                        case 'ap': ap -= sign * line.amount; break; // Liability: Cr increases
+                        case 'output_vat': outputVat -= sign * line.amount; break;
+                        case 'wht_payable': whtPayable -= sign * line.amount; break;
+                        case 'contra_rev': contraRev += sign * line.amount; break;
+                        case 'expense': opex += sign * line.amount; break;
+                    }
+                });
             });
 
-            let baseSales = currentReportMode === 'monthly' ? 125000 : 1500000;
-            let baseCOGS = currentReportMode === 'monthly' ? 75000 : 900000;
-            let grossProfit = baseSales - baseCOGS;
-            let netProfit = grossProfit - totalExpenses;
+            // ต้นทุนขายประมาณการ 65% ของยอดขายสุทธิ (ตัดออกจากสต็อก)
+            const netSales = salesExVat - contraRev;
+            const cogs = Number((Math.max(0, netSales) * 0.65).toFixed(2));
+            inventory -= cogs;
 
-            document.getElementById('plSales').innerText = "+" + baseSales.toLocaleString('en-US', { minimumFractionDigits: 2 }) + " ฿";
-            document.getElementById('plCOGS').innerText = "-" + baseCOGS.toLocaleString('en-US', { minimumFractionDigits: 2 }) + " ฿";
-            document.getElementById('plGrossProfit').innerText = grossProfit.toLocaleString('en-US', { minimumFractionDigits: 2 }) + " ฿";
-            document.getElementById('plDynamicExp').innerText = totalExpenses.toLocaleString('en-US', { minimumFractionDigits: 2 }) + " ฿";
-            document.getElementById('plNetProfit').innerText = netProfit.toLocaleString('en-US', { minimumFractionDigits: 2 }) + " ฿";
+            const grossProfit = netSales - cogs;
+            const netProfit = grossProfit - opex;
 
-            document.getElementById('bsTotalAsset').innerText = (85000 + totalInventory).toLocaleString('en-US', { minimumFractionDigits: 2 }) + " ฿";
-            document.getElementById('bsTotalLE').innerText = (85000 + totalAP).toLocaleString('en-US', { minimumFractionDigits: 2 }) + " ฿";
+            const totalAssets = cash + ar + inventory + inputVat;
+            const totalLiabilities = ap + outputVat + whtPayable;
+            const totalEquity = openingEquity + netProfit;
+            const totalLE = totalLiabilities + totalEquity;
+
+            const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ฿';
+
+            document.getElementById('plSales').innerText = '+' + fmt(salesExVat);
+            document.getElementById('plContraRev').innerText = '-' + fmt(contraRev);
+            document.getElementById('plCOGS').innerText = '-' + fmt(cogs);
+            document.getElementById('plGrossProfit').innerText = fmt(grossProfit);
+            document.getElementById('plDynamicExp').innerText = '-' + fmt(opex);
+            document.getElementById('plNetProfit').innerText = fmt(netProfit);
+
+            document.getElementById('bsTotalAsset').innerText = fmt(totalAssets);
+            document.getElementById('bsTotalLiab').innerText = fmt(totalLiabilities);
+            document.getElementById('bsTotalEquity').innerText = fmt(totalEquity);
+            document.getElementById('bsTotalLE').innerText = fmt(totalLE);
+
+            const balanced = Math.abs(totalAssets - totalLE) < 0.05;
+            const bsBadge = document.getElementById('bsBalancedBadge');
+            bsBadge.innerText = balanced ? 'สมดุล (A = L+E) ✓' : 'ไม่สมดุล ✗';
+            bsBadge.className = balanced
+                ? 'text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200'
+                : 'text-[10px] font-bold text-red-700 bg-red-50 px-2 py-0.5 rounded-full border border-red-200';
         }
 
         window.onload = function() {
+            const today = getLocalTodayDateString();
+            document.getElementById('purDate').value = today;
+            document.getElementById('opexDate').value = today;
+
             generatePosMockup30Days();
-            resetDateFilter();
-            updateFinancialStatements();
+            loadStateFromStorage();
+            loadPurchaseOrderMockup();
+            updateOpexCalc();
             onTaxTransactionSelected();
-            renderPosRevenueList();
+            setQuickDateFilter('all');
+            onPeriodFilterChange();
         };
     </script>
 </body>
