@@ -286,14 +286,23 @@
         </div>
     </div>
 
-    <!-- ================= Modal ดูรายละเอียดบิล (View Bill Details) ================= -->
+    <!-- ================= Modal ดูรายละเอียดบิล (View Bill Details + ปริ้น A4 / 80CM) ================= -->
     <div id="bill-detail-modal" class="hidden fixed inset-0 bg-black/80 z-[170] flex items-center justify-center p-4 backdrop-blur-md">
         <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-gray-200 p-6 relative flex flex-col max-h-[90vh]">
             <button onclick="closeBillDetailModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 font-bold text-lg bg-gray-100 w-8 h-8 rounded-full flex items-center justify-center transition">✕</button>
             <h3 class="text-lg font-bold text-red-700 mb-3 flex items-center gap-2"><span>📄</span> รายละเอียดบิลสินค้า</h3>
             <div id="bill-detail-content" class="font-mono text-xs text-gray-800 bg-gray-50 p-4 rounded-2xl border border-gray-200 overflow-y-auto max-h-[350px] space-y-2"></div>
-            <div class="pt-4 flex gap-2">
-                <button onclick="closeBillDetailModal()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2.5 rounded-xl transition text-sm">ปิด</button>
+            
+            <div class="pt-4 space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="printBillFromDetail('A4')" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl shadow-sm transition text-xs flex items-center justify-center gap-1.5">
+                        <span>🖨️</span> ปริ้น A4
+                    </button>
+                    <button type="button" onclick="printBillFromDetail('80CM')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow-sm transition text-xs flex items-center justify-center gap-1.5">
+                        <span>🧾</span> ปริ้น 80CM
+                    </button>
+                </div>
+                <button type="button" onclick="closeBillDetailModal()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2.5 rounded-xl transition text-sm">ปิด</button>
             </div>
         </div>
     </div>
@@ -759,6 +768,7 @@
 
         let salesTaxIdCounters = {};
         let completedSalesBills = [];
+        let activeDetailBillIndex = -1;
 
         let membersData = [
             { petName: "หมีพู", ownerName: "ปะป๊า", address: "ศรีไพศาล", phone: "0813143599" },
@@ -1061,8 +1071,8 @@
                     <td class="p-3.5 text-gray-500 font-medium">${p.unit}</td>
                     <td class="p-3.5 text-right">
                         <div class="inline-flex rounded-xl shadow-sm bg-gray-100 p-0.5 border border-gray-200">
-                            <button type="button" onclick="addToCartFromF1('${p.code}', 'Tier 1')" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-red-700 shadow-sm transition hover:bg-red-50">T1: ${p.price}฿</button>
-                            <button type="button" onclick="addToCartFromF1('${p.code}', 'Tier 2')" class="px-2.5 py-1 text-xs font-bold rounded-lg text-gray-600 transition hover:bg-red-100 hover:text-red-800">T2: ${p.priceTier2}฿</button>
+                            <button type="button" onclick="addToCartFromF1('${p.code}', 'Tier 1')" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-red-700 shadow-sm transition hover:bg-red-50" title="Tier 1 ราคาสด/ส่งปกติ">T1: ${p.price}฿</button>
+                            <button type="button" onclick="addToCartFromF1('${p.code}', 'Tier 2')" class="px-2.5 py-1 text-xs font-bold rounded-lg text-gray-600 transition hover:bg-red-100 hover:text-red-800" title="Tier 2 ราคาพิเศษสมาชิก/จำนวนมาก">T2: ${p.priceTier2}฿</button>
                         </div>
                     </td>
                     <td class="p-3.5 text-center">
@@ -1454,12 +1464,12 @@
             const footerPolicy = document.getElementById('rec-footer-policy');
 
             if (size === '80CM') {
-                // ปรับ LaTeX / Print CSS @page สำหรับ 80mm Thermal Receipt
+                // LaTeX-style balanced typography & margins for 80mm thermal slip
                 styleTag.innerHTML = `
                     body { font-family: 'Sarabun', sans-serif; }
                     @page {
                         size: 80mm auto;
-                        margin: 2mm;
+                        margin: 3mm 2.5mm;
                     }
                     @media print {
                         body * { visibility: hidden; }
@@ -1468,17 +1478,18 @@
                             position: absolute;
                             left: 0;
                             top: 0;
-                            width: 76mm !important;
-                            max-width: 76mm !important;
+                            width: 75mm !important;
+                            max-width: 75mm !important;
                             min-height: auto !important;
                             border: none !important;
                             box-shadow: none !important;
-                            margin: 0 !important;
-                            padding: 2mm !important;
+                            margin: 0 auto !important;
+                            padding: 1.5mm 2mm !important;
                             box-sizing: border-box;
                             background: #ffffff !important;
                             color: #000000 !important;
-                            font-size: 11px !important;
+                            font-size: 10.5px !important;
+                            line-height: 1.38 !important;
                         }
                     }
                 `;
@@ -1489,36 +1500,35 @@
                 document.getElementById('btn-print-label').innerText = 'พิมพ์สลิป (Print 80CM)';
                 document.getElementById('btn-pdf-label').innerText = 'บันทึกเป็น PDF (80CM)';
 
-                // ปรับ Layout กล่องเอกสารให้แคบลงตามขนาด 80mm
-                area.className = 'font-mono text-[11px] text-gray-900 bg-white p-4 w-[80mm] max-w-[80mm] min-h-fit space-y-2.5 border border-gray-300 rounded-xl shadow-md my-auto box-border transition-all';
-                shopTitle.className = 'text-sm font-extrabold tracking-tight';
-                shopSub.className = 'text-[10px] text-gray-600';
+                area.className = 'font-mono text-[10.5px] leading-[1.38] text-gray-900 bg-white p-3.5 w-[80mm] max-w-[80mm] min-h-fit space-y-2 border border-gray-300 rounded-xl shadow-md my-auto box-border transition-all';
+                shopTitle.className = 'text-sm font-extrabold tracking-tight leading-snug';
+                shopSub.className = 'text-[9.5px] text-gray-600 leading-tight';
 
-                metaBlock.className = 'flex flex-col gap-0.5 py-1.5 text-[10px] text-gray-800 border-b border-dashed border-gray-400 pb-2';
+                metaBlock.className = 'flex flex-col gap-0.5 py-1 text-[10px] text-gray-800 border-b border-dashed border-gray-400 pb-1.5';
                 metaRight.className = 'space-y-0.5 text-left';
                 branchLine.classList.add('hidden');
 
-                tableWrapper.className = 'border-y border-dashed border-gray-400 my-2 overflow-hidden';
-                thItem.className = 'py-1.5 pr-1 text-[10px]';
-                thQty.className = 'py-1.5 px-1 text-center text-[10px] w-10';
-                thTotal.className = 'py-1.5 pl-1 text-right text-[10px] w-16';
+                tableWrapper.className = 'border-y border-dashed border-gray-400 my-1.5 overflow-hidden';
+                thItem.className = 'py-1 pr-1 text-[9.5px]';
+                thQty.className = 'py-1 px-1 text-center text-[9.5px] w-9';
+                thTotal.className = 'py-1 pl-1 text-right text-[9.5px] w-16';
 
-                summaryBlock.className = 'space-y-1 pt-1 text-[11px] border-b border-dashed border-gray-400 pb-2 w-full';
-                netRow.className = 'flex justify-between font-extrabold text-xs text-gray-900 pt-1.5 border-t border-gray-800';
-                netSpan.className = 'text-red-700 text-sm font-extrabold';
+                summaryBlock.className = 'space-y-1 pt-1 text-[10.5px] border-b border-dashed border-gray-400 pb-1.5 w-full';
+                netRow.className = 'flex justify-between font-extrabold text-xs text-gray-900 pt-1 border-t border-gray-800';
+                netSpan.className = 'text-red-700 text-xs font-extrabold';
 
-                paymentBlock.className = 'space-y-0.5 text-[10px] text-gray-800 pt-1';
-                footerBlock.className = 'text-center pt-3 text-[10px] text-gray-600 space-y-0.5 border-t border-dashed border-gray-400 mt-3';
-                footerThanks.className = 'font-bold text-[11px]';
+                paymentBlock.className = 'space-y-0.5 text-[10px] text-gray-800 pt-1 bg-transparent p-0 border-0 rounded-none';
+                footerBlock.className = 'text-center pt-2 text-[9.5px] text-gray-600 space-y-0.5 border-t border-dashed border-gray-400 mt-2';
+                footerThanks.className = 'font-bold text-[10.5px] leading-snug';
                 footerPolicy.className = 'text-[9px] leading-tight';
 
             } else {
-                // ปรับ LaTeX / Print CSS @page สำหรับ A4
+                // LaTeX-style balanced A4 margins, grid alignment & readable typography
                 styleTag.innerHTML = `
                     body { font-family: 'Sarabun', sans-serif; }
                     @page {
                         size: A4 portrait;
-                        margin: 10mm;
+                        margin: 12mm;
                     }
                     @media print {
                         body * { visibility: hidden; }
@@ -1527,16 +1537,18 @@
                             position: absolute;
                             left: 0;
                             top: 0;
-                            width: 190mm !important;
-                            max-width: 190mm !important;
-                            min-height: 277mm !important;
+                            width: 186mm !important;
+                            max-width: 186mm !important;
+                            min-height: 273mm !important;
                             border: none !important;
                             box-shadow: none !important;
                             margin: 0 auto !important;
-                            padding: 5mm !important;
+                            padding: 6mm 8mm !important;
                             box-sizing: border-box;
                             background: #ffffff !important;
                             color: #000000 !important;
+                            font-size: 12px !important;
+                            line-height: 1.45 !important;
                         }
                     }
                 `;
@@ -1547,10 +1559,9 @@
                 document.getElementById('btn-print-label').innerText = 'พิมพ์เอกสาร (Print A4)';
                 document.getElementById('btn-pdf-label').innerText = 'บันทึกเป็น PDF (Save PDF - A4)';
 
-                // คืนค่า Layout เต็มหน้า A4
-                area.className = 'font-mono text-xs text-gray-900 bg-white p-8 w-full max-w-[210mm] min-h-[297mm] space-y-4 border border-gray-300 rounded-2xl shadow-md my-auto box-border transition-all';
-                shopTitle.className = 'text-2xl font-extrabold tracking-wider';
-                shopSub.className = 'text-xs text-gray-600';
+                area.className = 'font-mono text-xs leading-[1.45] text-gray-900 bg-white p-8 w-full max-w-[210mm] min-h-[297mm] space-y-4 border border-gray-300 rounded-2xl shadow-md my-auto box-border transition-all';
+                shopTitle.className = 'text-2xl font-extrabold tracking-wider leading-snug';
+                shopSub.className = 'text-xs text-gray-600 leading-normal';
 
                 metaBlock.className = 'grid grid-cols-2 gap-4 py-2 text-xs text-gray-800 border-b border-dashed border-gray-400 pb-3';
                 metaRight.className = 'space-y-1 text-right';
@@ -1567,8 +1578,8 @@
 
                 paymentBlock.className = 'space-y-1 text-xs text-gray-700 pt-2 bg-gray-50 p-4 rounded-xl border border-gray-200';
                 footerBlock.className = 'text-center pt-6 text-xs text-gray-600 space-y-1 border-t border-dashed border-gray-400 mt-8';
-                footerThanks.className = 'font-bold text-sm';
-                footerPolicy.className = 'text-xs';
+                footerThanks.className = 'font-bold text-sm leading-snug';
+                footerPolicy.className = 'text-xs leading-normal';
             }
 
             if (lastTransactionReceiptData) {
@@ -1584,12 +1595,12 @@
                 const tr = document.createElement('tr');
                 if (size === '80CM') {
                     tr.innerHTML = `
-                        <td class="py-1.5 pr-1 align-top">
+                        <td class="py-1 pr-1 align-top">
                             <div class="font-bold text-gray-900 leading-snug">${item.name} ${item.isGift ? '<span class="text-red-600 font-bold">[แถม]</span>' : ''}</div>
                             <div class="text-[9px] text-gray-500">@${item.price.toLocaleString()}฿ (${item.tier || 'T1'})</div>
                         </td>
-                        <td class="py-1.5 px-1 text-center font-semibold align-top">${item.qty}</td>
-                        <td class="py-1.5 pl-1 text-right font-bold text-gray-900 align-top">${sum.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+                        <td class="py-1 px-1 text-center font-semibold align-top">${item.qty}</td>
+                        <td class="py-1 pl-1 text-right font-bold text-gray-900 align-top">${sum.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
                     `;
                 } else {
                     tr.innerHTML = `
@@ -1699,6 +1710,7 @@
         }
 
         function viewBillDetail(index) {
+            activeDetailBillIndex = index;
             const bill = completedSalesBills[index];
             const content = document.getElementById('bill-detail-content');
             let itemsHtml = '';
@@ -1719,6 +1731,14 @@
                 ${bill.note ? `<div>หมายเหตุ: ${bill.note}</div>` : ''}
             `;
             document.getElementById('bill-detail-modal').classList.remove('hidden');
+        }
+
+        function printBillFromDetail(size) {
+            if (activeDetailBillIndex < 0 || !completedSalesBills[activeDetailBillIndex]) return;
+            const billData = completedSalesBills[activeDetailBillIndex];
+            lastTransactionReceiptData = billData;
+            closeBillDetailModal();
+            openReceiptModal(billData, size);
         }
 
         function closeBillDetailModal() {
