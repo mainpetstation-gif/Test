@@ -5,23 +5,45 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ระบบบริหารจัดการและบัญชี - สถานีสัตว์เลี้ยง (Pet's Station)</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Sarabun', sans-serif; }
+        @page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
         @media print {
-            body * {
-                visibility: hidden;
+            html, body {
+                background: white !important;
+                margin: 0 !important;
+                padding: 0 !important;
             }
-            #printable-document, #printable-document * {
-                visibility: visible;
+            body > *:not(#doc-modal) {
+                display: none !important;
+            }
+            #doc-modal {
+                position: static !important;
+                display: block !important;
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+                max-height: none !important;
+            }
+            #doc-modal > div {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+                max-height: none !important;
+                overflow: visible !important;
             }
             #printable-document {
-                position: fixed;
-                left: 0;
-                top: 0;
-                width: 100%;
-                margin: 0;
-                padding: 15mm;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 8mm !important;
                 background: white !important;
                 color: black !important;
                 box-shadow: none !important;
@@ -125,6 +147,9 @@
                         <button onclick="switchMainTab('purchase')" id="btn-purchase" class="px-4 py-2 text-sm font-bold rounded-xl transition bg-white text-red-700 shadow">📦 ตรวจสอบรับสินค้า</button>
                         <button onclick="switchMainTab('opex')" id="btn-opex" class="px-4 py-2 text-sm font-bold rounded-xl transition text-white hover:bg-red-700/80">💸 ค่าใช้จ่ายร้าน (OPEX)</button>
                         <button onclick="switchMainTab('tax')" id="btn-tax" class="px-4 py-2 text-sm font-bold rounded-xl transition text-white hover:bg-red-700/80">🧾 ใบเสร็จ/ใบกำกับภาษี/CN</button>
+                        <button onclick="switchMainTab('income')" id="btn-income" class="px-4 py-2 text-sm font-bold rounded-xl transition text-white hover:bg-red-700/80">💰 ลิ้งค์รายรับ (POS/เถ้าแก่)</button>
+                        <button onclick="switchMainTab('settlement')" id="btn-settlement" class="px-4 py-2 text-sm font-bold rounded-xl transition text-white hover:bg-red-700/80">💳 ชำระหนี้ & นำส่งภาษี</button>
+                        <button onclick="switchMainTab('equity')" id="btn-equity" class="px-4 py-2 text-sm font-bold rounded-xl transition text-white hover:bg-red-700/80">🏦 ทุน & ถอนใช้ส่วนตัว</button>
                     </div>
                     <button onclick="handleLogout()" class="bg-red-900 hover:bg-red-950 px-4 py-2.5 rounded-xl text-sm font-bold transition shadow-md border border-red-600">ออกจากระบบ</button>
                 </div>
@@ -148,9 +173,24 @@
                                 <input type="date" id="purDate" class="w-full border border-gray-300 rounded-2xl p-3 text-sm focus:ring-2 focus:ring-red-500 shadow-sm">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-gray-700 mb-1">เลขที่ใบกำกับ / บิลผู้ขาย</label>
-                                <input type="text" id="purVendorInv" placeholder="เช่น INV-2026-001" value="INV-JRK-8821" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-mono shadow-sm">
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">วันที่ตามเอกสาร (ใบแจ้งหนี้)</label>
+                                <input type="date" id="purDocDate" class="w-full border border-gray-300 rounded-2xl p-3 text-sm focus:ring-2 focus:ring-red-500 shadow-sm">
                             </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">อ้างอิงใบแจ้งหนี้จากระบบเอกสารหลักฐานเถ้าแก่ (DocSync)</label>
+                            <select id="purOwnerInvoiceId" onchange="loadOwnerInvoiceMockup()" class="w-full border border-red-200 rounded-2xl p-3 font-bold text-red-800 bg-red-50/40 text-xs shadow-sm">
+                                <option value="DOC-INV-2026-089">DOC-INV-2026-089 | ใบแจ้งหนี้ INV-JRK-8821 (บ. จรัญกิจ - 35,000.00 ฿)</option>
+                                <option value="DOC-INV-2026-090">DOC-INV-2026-090 | ใบแจ้งหนี้ INV-SPS-4410 (ศรีไพศาล - 48,200.00 ฿)</option>
+                                <option value="DOC-INV-2026-091">DOC-INV-2026-091 | ใบแจ้งหนี้ INV-SYB-1129 (Sanya & ซันโปะ - 29,800.00 ฿)</option>
+                                <option value="MANUAL">+ กรอกเลขที่ใบแจ้งหนี้เอง (Manual)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">เลขที่ใบแจ้งหนี้ / ใบกำกับผู้ขาย</label>
+                            <input type="text" id="purVendorInv" placeholder="เช่น INV-2026-001" value="INV-JRK-8821" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-mono shadow-sm">
                         </div>
 
                         <div>
@@ -194,6 +234,14 @@
                             <span>สุทธิ: 35,000.00 ฿</span>
                         </div>
 
+                        <div id="purInvoiceReconcileBox" class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3 text-xs space-y-1 text-emerald-900">
+                            <div class="flex justify-between font-bold">
+                                <span>🔎 กระทบยอดใบแจ้งหนี้เถ้าแก่ vs รับจริง:</span>
+                                <span id="purReconcileBadge" class="text-emerald-700">ตรงกัน (Matched ✓)</span>
+                            </div>
+                            <div id="purReconcileDetail" class="text-[11px] text-emerald-800">ยอดใบแจ้งหนี้ระบบเถ้าแก่: 35,000.00 ฿ | ยอดรับจริง: 35,000.00 ฿ | ผลต่าง: 0.00 ฿</div>
+                        </div>
+
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-semibold text-gray-700 mb-1">เงื่อนไขการชำระเงิน</label>
@@ -221,7 +269,7 @@
                             </label>
                             <label class="flex items-center space-x-2 text-xs text-gray-800 cursor-pointer">
                                 <input type="checkbox" id="auditCheckPrice" checked class="w-4 h-4 text-red-600 rounded">
-                                <span>ราคาต่อหน่วยและส่วนลดตรงตามใบสั่งซื้อ (PO)</span>
+                                <span>ราคาต่อหน่วยและส่วนลดตรงตามใบสั่งซื้อ (PO) และใบแจ้งหนี้เถ้าแก่</span>
                             </label>
                         </div>
                     </form>
@@ -242,13 +290,18 @@
                     <form id="opexForm" class="space-y-3.5 text-sm">
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-semibold text-gray-700 mb-1">วันที่จ่ายเงิน</label>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">วันที่จ่ายเงิน / ลงบัญชี</label>
                                 <input type="date" id="opexDate" class="w-full border border-gray-300 rounded-2xl p-3 text-sm focus:ring-2 focus:ring-red-500 shadow-sm">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-gray-700 mb-1">เลขที่บิล / สลิปอ้างอิง</label>
-                                <input type="text" id="opexRef" placeholder="เช่น PEA-2026-11" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-mono shadow-sm">
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">วันที่ตามเอกสาร (ใบเสร็จ/บิล)</label>
+                                <input type="date" id="opexDocDate" class="w-full border border-gray-300 rounded-2xl p-3 text-sm focus:ring-2 focus:ring-red-500 shadow-sm">
                             </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">เลขที่บิล / สลิปอ้างอิง</label>
+                            <input type="text" id="opexRef" placeholder="เช่น PEA-2026-11" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-mono shadow-sm">
                         </div>
 
                         <div>
@@ -335,6 +388,17 @@
                     <div class="space-y-3.5 text-sm">
                         <div class="grid grid-cols-2 gap-3">
                             <div>
+                                <label class="block font-semibold text-gray-700 mb-1 text-xs">วันที่ลงบัญชี / ออกเอกสาร</label>
+                                <input type="date" id="taxPostDate" class="w-full border border-gray-300 rounded-2xl p-3 text-sm focus:ring-2 focus:ring-red-500 shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-gray-700 mb-1 text-xs">วันที่ตามเอกสาร (ใบเสร็จ/บิลเดิม)</label>
+                                <input type="date" id="taxDocDate" class="w-full border border-gray-300 rounded-2xl p-3 text-sm focus:ring-2 focus:ring-red-500 shadow-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
                                 <label class="block font-semibold text-gray-700 mb-1 text-xs">ประเภทเอกสาร</label>
                                 <select id="taxDocType" onchange="toggleTaxDocFields()" class="w-full border border-gray-300 rounded-2xl p-3 font-bold text-red-700 text-xs shadow-sm">
                                     <option value="RECEIPT">ใบเสร็จรับเงิน (Receipt)</option>
@@ -399,6 +463,249 @@
                     </div>
                 </div>
 
+                <!-- 4. ลิ้งค์รายรับ (เชื่อม POS & ระบบเถ้าแก่ ตามกฎ 5 หมวดบัญชี Dr./Cr.) -->
+                <div id="form-income-container" class="hidden">
+                    <div class="flex items-center justify-between border-b border-red-100 pb-3 mb-4">
+                        <h2 class="text-lg font-bold text-red-700 flex items-center gap-2"><span>💰</span> ลิ้งค์รายรับ (POS & ระบบเถ้าแก่)</h2>
+                        <span class="text-xs bg-red-50 text-red-600 px-3 py-1 rounded-full font-bold border border-red-100">กฎ 5 หมวด Dr./Cr.</span>
+                    </div>
+
+                    <form id="incomeLinkForm" class="space-y-3.5 text-sm">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">วันที่ลงบัญชี (Posting Date)</label>
+                                <input type="date" id="incomeDate" onchange="syncPosIncomeByDate()" class="w-full border border-gray-300 rounded-2xl p-3 text-sm focus:ring-2 focus:ring-red-500 shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">วันที่ตามเอกสาร (ใบสรุปกะ/บิล)</label>
+                                <input type="date" id="incomeDocDate" onchange="syncPosIncomeByDate()" class="w-full border border-gray-300 rounded-2xl p-3 text-sm focus:ring-2 focus:ring-red-500 shadow-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">แหล่งที่มาของรายรับ (ระบบต้นทาง)</label>
+                            <select id="incomeSourceType" onchange="onIncomeSourceChange()" class="w-full border border-gray-300 rounded-2xl p-3 font-bold text-red-700 bg-red-50/40 text-xs shadow-sm">
+                                <option value="POS">🛒 ระบบ POS หน้าร้าน (ดึงยอดปิดกะรายวันอัตโนมัติ)</option>
+                                <option value="OWNER_B2B">🏢 ระบบเถ้าแก่ B2B ขายส่ง (ดึงบิลขายส่ง/โอนสลิป)</option>
+                                <option value="OWNER_CAPITAL">🏦 ระบบเถ้าแก่ (เพิ่มทุนเจ้าของกิจการ - หมวด 3)</option>
+                            </select>
+                        </div>
+
+                        <div id="incomeOwnerRefBox" class="hidden">
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">เลือกเอกสารอ้างอิงจากระบบเถ้าแก่</label>
+                            <select id="incomeOwnerRefSelect" onchange="loadOwnerIncomePreset()" class="w-full border border-gray-300 rounded-2xl p-3 font-bold text-gray-800 bg-gray-50 text-xs shadow-sm">
+                                <option value="B2B-2026-301" data-partner="ฟาร์มแมวเหมียวภาคใต้ (B2B)" data-cash="15000" data-ar="0" data-vat="0" data-fee="0">B2B-2026-301 | ฟาร์มแมวเหมียวภาคใต้ (โอนชำระ 15,000 ฿ - ยกเว้น VAT)</option>
+                                <option value="B2B-2026-302" data-partner="คลินิกรักษาสัตว์เมืองสุราษฎร์" data-cash="14500" data-ar="10000" data-vat="1603" data-fee="0">B2B-2026-302 | คลินิกรักษาสัตว์ (โอน 14,500 + เครดิต 10,000 ฿)</option>
+                                <option value="B2B-2026-303" data-partner="เพ็ทช็อปสาขาตลาดเซฟเซ็นเตอร์" data-cash="31950" data-ar="0" data-vat="950" data-fee="50">B2B-2026-303 | เพ็ทช็อปตลาดเซฟเซ็นเตอร์ (ยอด 32,000 หักค่าธรรมเนียม 50 ฿)</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">เลขที่อ้างอิง / กะ POS</label>
+                                <input type="text" id="incomeRefNo" value="POS-2026-11-29" class="w-full border border-gray-300 rounded-2xl p-3 text-xs font-mono shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">คู่ค้า / แหล่งรายรับ</label>
+                                <input type="text" id="incomePartner" value="ยอดขายหน้าร้าน POS ประจำวัน" class="w-full border border-gray-300 rounded-2xl p-3 text-xs font-bold text-gray-800 shadow-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">รับเงินสด / โอนธนาคาร (Dr. หมวด 1)</label>
+                                <input type="number" id="incCashAmt" value="0" oninput="autoBalanceIncomeRevenue()" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-bold text-emerald-700 shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">ลูกหนี้การค้า / ขายเชื่อ (Dr. หมวด 1)</label>
+                                <input type="number" id="incArAmt" value="0" oninput="autoBalanceIncomeRevenue()" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-bold text-blue-700 shadow-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">ภาษีขาย Output VAT 7% (Cr. หมวด 2)</label>
+                                <input type="number" id="incVatAmt" value="0" oninput="autoBalanceIncomeRevenue()" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-bold text-amber-700 shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">ค่าธรรมเนียม/ส่วนลดจ่าย (Dr. หมวด 5)</label>
+                                <input type="number" id="incFeeAmt" value="0" oninput="autoBalanceIncomeRevenue()" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-bold text-red-600 shadow-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">รายได้จากการขาย (Cr. หมวด 4)</label>
+                                <input type="number" id="incRevenueAmt" value="0" oninput="updateIncomeRulePreview()" class="w-full border border-teal-300 bg-teal-50/40 rounded-2xl p-3 text-sm font-bold text-teal-800 shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">ทุนเจ้าของกิจการ (Cr. หมวด 3 เฉพาะเพิ่มทุน)</label>
+                                <input type="number" id="incEquityAmt" value="0" oninput="updateIncomeRulePreview()" class="w-full border border-purple-200 bg-purple-50/30 rounded-2xl p-3 text-sm font-bold text-purple-800 shadow-sm">
+                            </div>
+                        </div>
+                        <input type="hidden" id="incDepositAmt" value="0">
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">บัญชีธนาคารรับเงิน</label>
+                            <select id="incBankAcc" onchange="updateIncomeRulePreview()" class="w-full border border-gray-300 rounded-2xl p-3 text-xs font-bold text-gray-800 bg-white shadow-sm">
+                                <option value="เงินสดหน้าร้าน + บัญชีร้านรวม (POS Clearing)">เงินสดหน้าร้าน + บัญชีร้านรวม (POS Clearing)</option>
+                                <option value="ธนาคารกสิกรไทย (0659252594 - ธัญวลัย)">ธนาคารกสิกรไทย 0659252594 (ธัญวลัย)</option>
+                                <option value="ธนาคารไทยพาณิชย์ (0867005280 - อรวลัญชน์)">ธนาคารไทยพาณิชย์ 0867005280 (อรวลัญชน์)</option>
+                                <option value="ธนาคารออมสิน (0865067906 - อรวลัญชน์)">ธนาคารออมสิน 0865067906 (อรวลัญชน์)</option>
+                            </select>
+                        </div>
+
+                        <!-- กฎการลงเครดิตเดบิต 5 หมวดบัญชี -->
+                        <div class="bg-gray-50 p-3.5 rounded-2xl border border-gray-200 space-y-2 text-xs">
+                            <p class="font-bold text-red-800">📘 ตรวจสอบการลงบัญชีตามกฎ 5 หมวด (สินทรัพย์+ค่าใช้จ่าย Dr. | หนี้สิน+ทุน+รายได้ Cr.):</p>
+                            <div id="incomeRulePreviewBox" class="space-y-1 leading-relaxed text-gray-700"></div>
+                        </div>
+                    </form>
+
+                    <div class="mt-5 pt-3 border-t border-gray-100">
+                        <button onclick="processIncomeLinkEntry()" class="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-4 px-4 rounded-2xl shadow-lg shadow-red-600/30 transition text-base">
+                            ✨ บันทึกลิ้งค์รายรับลงสมุดรายวัน (Dr./Cr.)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 5. ชำระหนี้เจ้าหนี้การค้า & นำส่งภาษี (หมวด 2 หนี้สิน) -->
+                <div id="form-settlement-container" class="hidden">
+                    <div class="flex items-center justify-between border-b border-red-100 pb-3 mb-4">
+                        <h2 class="text-lg font-bold text-red-700 flex items-center gap-2"><span>💳</span> ชำระหนี้เจ้าหนี้ & นำส่งภาษี</h2>
+                        <span class="text-xs bg-amber-50 text-amber-800 px-3 py-1 rounded-full font-bold border border-amber-200">หมวด 2 หนี้สิน</span>
+                    </div>
+                    <form id="settlementForm" class="space-y-3.5 text-sm">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">วันที่จ่ายชำระ / ลงบัญชี</label>
+                                <input type="date" id="settleDate" class="w-full border border-gray-300 rounded-2xl p-3 text-sm focus:ring-2 focus:ring-red-500 shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">วันที่ตามเอกสาร (ใบเสร็จ/แบบภาษี)</label>
+                                <input type="date" id="settleDocDate" class="w-full border border-gray-300 rounded-2xl p-3 text-sm focus:ring-2 focus:ring-red-500 shadow-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">ประเภทรายการล้างหนี้สิน</label>
+                            <select id="settleType" onchange="onSettleTypeChange()" class="w-full border border-gray-300 rounded-2xl p-3 font-bold text-red-700 bg-red-50/40 text-xs shadow-sm">
+                                <option value="AP_PAY">จ่ายชำระหนี้เจ้าหนี้การค้า (AP Payment)</option>
+                                <option value="VAT_SETTLE">ยื่นนำส่งภาษีมูลค่าเพิ่ม (ภ.พ.30 - ปิด VAT)</option>
+                                <option value="WHT_SETTLE">นำส่งภาษีหัก ณ ที่จ่าย (ภ.ง.ด. 1/3/53)</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">เลขที่อ้างอิง / ใบเสร็จ</label>
+                                <input type="text" id="settleRef" value="AP-PAY-2026-01" class="w-full border border-gray-300 rounded-2xl p-3 text-xs font-mono shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">คู่ค้า / กรมสรรพากร</label>
+                                <input type="text" id="settlePartner" value="บ. จรัญกิจ (Imperial Paw)" class="w-full border border-gray-300 rounded-2xl p-3 text-xs font-bold shadow-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">ยอดล้างหนี้สิน / ภาษีขาย (Dr.)</label>
+                                <input type="number" id="settleAmount" value="15000" oninput="updateSettlementPreview()" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-bold text-red-600 shadow-sm">
+                            </div>
+                            <div id="settleInputVatBox" class="hidden">
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">หักภาษีซื้อที่ใช้เครดิตได้ (Cr.)</label>
+                                <input type="number" id="settleInputVatAmt" value="0" oninput="updateSettlementPreview()" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-bold text-emerald-700 shadow-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">บัญชีธนาคารที่ใช้โอนชำระ</label>
+                            <select id="settleBankAcc" onchange="updateSettlementPreview()" class="w-full border border-gray-300 rounded-2xl p-3 text-xs font-bold text-gray-800 bg-white shadow-sm">
+                                <option value="ธนาคารกสิกรไทย (0659252594 - ธัญวลัย)">ธนาคารกสิกรไทย 0659252594 (ธัญวลัย)</option>
+                                <option value="ธนาคารไทยพาณิชย์ (0867005280 - อรวลัญชน์)">ธนาคารไทยพาณิชย์ 0867005280 (อรวลัญชน์)</option>
+                                <option value="ธนาคารออมสิน (0865067906 - อรวลัญชน์)">ธนาคารออมสิน 0865067906 (อรวลัญชน์)</option>
+                                <option value="เงินสดหน้าร้าน (Petty Cash)">เงินสดหน้าร้าน (Petty Cash)</option>
+                            </select>
+                        </div>
+
+                        <div class="bg-gray-50 p-3.5 rounded-2xl border border-gray-200 text-xs space-y-1">
+                            <p class="font-bold text-red-800">📘 ตัวอย่างการลงบัญชีคู่ (Dr./Cr.):</p>
+                            <div id="settlementPreviewBox" class="space-y-1 text-gray-700"></div>
+                        </div>
+                    </form>
+                    <div class="mt-5 pt-3 border-t border-gray-100">
+                        <button onclick="processSettlementEntry()" class="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-4 px-4 rounded-2xl shadow-lg shadow-red-600/30 transition text-base">
+                            ✨ ยืนยันชำระหนี้/นำส่งภาษี & ลงสมุดรายวัน
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 6. จัดการทุน & ถอนใช้ส่วนตัว (หมวด 3 ส่วนของเจ้าของ) -->
+                <div id="form-equity-container" class="hidden">
+                    <div class="flex items-center justify-between border-b border-red-100 pb-3 mb-4">
+                        <h2 class="text-lg font-bold text-red-700 flex items-center gap-2"><span>🏦</span> จัดการทุน & ถอนใช้ส่วนตัว</h2>
+                        <span class="text-xs bg-purple-50 text-purple-800 px-3 py-1 rounded-full font-bold border border-purple-200">หมวด 3 ส่วนของเจ้าของ</span>
+                    </div>
+                    <form id="equityForm" class="space-y-3.5 text-sm">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">วันที่ทำรายการ / ลงบัญชี</label>
+                                <input type="date" id="eqDate" class="w-full border border-gray-300 rounded-2xl p-3 text-sm focus:ring-2 focus:ring-red-500 shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">วันที่ตามเอกสาร (สลิป/มติ)</label>
+                                <input type="date" id="eqDocDate" class="w-full border border-gray-300 rounded-2xl p-3 text-sm focus:ring-2 focus:ring-red-500 shadow-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">ประเภทรายการส่วนของเจ้าของ</label>
+                            <select id="eqType" onchange="updateEquityPreview()" class="w-full border border-gray-300 rounded-2xl p-3 font-bold text-purple-800 bg-purple-50/40 text-xs shadow-sm">
+                                <option value="CAPITAL_IN">เพิ่มทุนเจ้าของกิจการ (เถ้าแก่นำเงินเข้า - Cr. หมวด 3)</option>
+                                <option value="DRAWING">ถอนใช้ส่วนตัว / ปันผลเจ้าของ (Drawings - Dr. หมวด 3)</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">เลขที่เอกสารอ้างอิง</label>
+                                <input type="text" id="eqRef" value="EQ-2026-001" class="w-full border border-gray-300 rounded-2xl p-3 text-xs font-mono shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">ชื่อเจ้าของ / ผู้ถือหุ้น</label>
+                                <input type="text" id="eqOwnerName" value="คุณเมมิ / เถ้าแก่ (เจ้าของร้าน)" class="w-full border border-gray-300 rounded-2xl p-3 text-xs font-bold shadow-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">จำนวนเงิน (บาท)</label>
+                                <input type="number" id="eqAmount" value="50000" oninput="updateEquityPreview()" class="w-full border border-gray-300 rounded-2xl p-3 text-sm font-bold text-purple-700 shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">บัญชีธนาคาร / เงินสด</label>
+                                <select id="eqBankAcc" onchange="updateEquityPreview()" class="w-full border border-gray-300 rounded-2xl p-3 text-xs font-bold text-gray-800 bg-white shadow-sm">
+                                    <option value="ธนาคารกสิกรไทย (0659252594 - ธัญวลัย)">กสิกรไทย 0659252594</option>
+                                    <option value="ธนาคารไทยพาณิชย์ (0867005280 - อรวลัญชน์)">ไทยพาณิชย์ 0867005280</option>
+                                    <option value="ธนาคารออมสิน (0865067906 - อรวลัญชน์)">ออมสิน 0865067906</option>
+                                    <option value="เงินสดหน้าร้าน (Petty Cash)">เงินสดหน้าร้าน</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-50 p-3.5 rounded-2xl border border-gray-200 text-xs space-y-1">
+                            <p class="font-bold text-purple-900">📘 ตัวอย่างการลงบัญชีคู่ (Dr./Cr.):</p>
+                            <div id="equityPreviewBox" class="space-y-1 text-gray-700"></div>
+                        </div>
+                    </form>
+                    <div class="mt-5 pt-3 border-t border-gray-100">
+                        <button onclick="processEquityEntry()" class="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-4 px-4 rounded-2xl shadow-lg shadow-red-600/30 transition text-base">
+                            ✨ บันทึกรายการทุน / ถอนใช้ส่วนตัวลงสมุดรายวัน
+                        </button>
+                    </div>
+                </div>
+
+
                 <div class="mt-6 pt-3 border-t border-gray-100 flex justify-between items-center text-xs text-gray-500 font-medium">
                     <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> บันทึกข้อมูลอัตโนมัติ (LocalStorage Active)</span>
                     <button onclick="resetDemoData()" class="text-red-500 hover:text-red-700 underline text-[11px]">รีเซ็ตข้อมูลจำลอง</button>
@@ -423,10 +730,25 @@
                                 <input type="date" id="startDate" onchange="filterJournalByDateRange()" class="border border-gray-300 rounded-xl p-1.5 text-xs shadow-sm">
                                 <span class="text-gray-700 font-bold">ถึง:</span>
                                 <input type="date" id="endDate" onchange="filterJournalByDateRange()" class="border border-gray-300 rounded-xl p-1.5 text-xs shadow-sm">
+                                <select id="journalYearSelect" onchange="onJournalYearSelectChange()" class="border border-gray-300 rounded-xl p-1.5 text-xs font-bold text-red-700 bg-white shadow-sm" title="เลือกปีสำหรับตัวกรองรายปีและ 2 รอบก่อนจ่ายภาษี">
+                                    <option value="2026">ปี 2026</option>
+                                    <option value="2025">ปี 2025</option>
+                                </select>
+                                <select id="journalCategoryFilter" onchange="filterJournalByDateRange()" class="border border-gray-300 rounded-xl p-1.5 text-xs font-bold text-gray-800 bg-white shadow-sm" title="กรองตามหมวดบัญชี 1-5">
+                                    <option value="ALL">ทุกหมวด (1-5)</option>
+                                    <option value="1">หมวด 1: สินทรัพย์</option>
+                                    <option value="2">หมวด 2: หนี้สิน</option>
+                                    <option value="3">หมวด 3: ส่วนของเจ้าของ</option>
+                                    <option value="4">หมวด 4: รายได้</option>
+                                    <option value="5">หมวด 5: ค่าใช้จ่าย</option>
+                                </select>
                             </div>
-                            <div class="flex gap-1.5">
+                            <div class="flex flex-wrap gap-1.5">
                                 <button onclick="setQuickDateFilter('today')" class="bg-white hover:bg-red-50 border border-gray-300 px-3 py-1.5 rounded-xl text-gray-700 font-semibold transition">วันนี้</button>
                                 <button onclick="setQuickDateFilter('month')" class="bg-white hover:bg-red-50 border border-gray-300 px-3 py-1.5 rounded-xl text-gray-700 font-semibold transition">เดือนนี้</button>
+                                <button onclick="setQuickDateFilter('h1')" class="bg-white hover:bg-red-50 border border-amber-300 px-3 py-1.5 rounded-xl text-amber-800 font-semibold transition" title="รอบภาษีครึ่งปีแรก (ภ.ง.ด.94)">ครึ่งปี 1 (ม.ค.-มิ.ย.)</button>
+                                <button onclick="setQuickDateFilter('h2')" class="bg-white hover:bg-red-50 border border-amber-300 px-3 py-1.5 rounded-xl text-amber-800 font-semibold transition" title="รอบภาษีครึ่งปีหลัง (ก่อนยื่น ภ.ง.ด.90)">ครึ่งปี 2 (ก.ค.-ธ.ค.)</button>
+                                <button onclick="setQuickDateFilter('year')" class="bg-white hover:bg-red-50 border border-red-300 px-3 py-1.5 rounded-xl text-red-700 font-semibold transition">รายปี</button>
                                 <button onclick="setQuickDateFilter('all')" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded-xl text-white font-bold transition shadow-sm">ทั้งหมด</button>
                             </div>
                         </div>
@@ -649,8 +971,9 @@
                 </div>
             </div>
 
-            <div class="flex gap-3 pt-2 no-print">
-                <button onclick="window.print()" class="flex-1 bg-gray-800 hover:bg-black text-white font-bold py-3.5 rounded-xl shadow transition text-base">🖨️ พิมพ์เอกสาร / บันทึกเป็น PDF (A4)</button>
+            <div class="flex flex-wrap gap-3 pt-2 no-print">
+                <button onclick="printA4Document()" class="flex-1 bg-gray-800 hover:bg-black text-white font-bold py-3.5 rounded-xl shadow transition text-base">🖨️ พิมพ์เอกสาร (A4)</button>
+                <button onclick="downloadDocumentPDF()" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-xl shadow transition text-base">📥 บันทึกเป็นไฟล์ PDF (A4)</button>
                 <button onclick="closeDocModal()" class="px-6 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-3.5 rounded-xl transition text-base">ปิด</button>
             </div>
         </div>
@@ -671,9 +994,45 @@
         </div>
     </div>
 
+
+    <!-- Toast & Confirm Modal (In-Page UI) -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-[60] hidden max-w-sm bg-gray-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-red-500/40 text-sm font-semibold whitespace-pre-line"></div>
+    <div id="confirm-modal" class="fixed inset-0 bg-black/70 z-[60] hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-6 border border-red-200 space-y-4">
+            <h3 class="text-lg font-bold text-red-700">⚠️ ยืนยันการทำรายการ</h3>
+            <p id="confirm-modal-message" class="text-sm text-gray-700 whitespace-pre-line leading-relaxed"></p>
+            <div class="flex gap-3 pt-2">
+                <button id="confirm-modal-ok" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl shadow transition text-sm">ยืนยัน</button>
+                <button id="confirm-modal-cancel" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2.5 rounded-xl transition text-sm">ยกเลิก</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ================= JavaScript ควบคุมระบบบัญชีคู่ (Double-Entry Engine) ================= -->
     <script>
-        const STORAGE_KEY = 'pets_station_accounting_v5';
+        const STORAGE_KEY = 'pets_station_accounting_v6';
+
+        let toastTimer = null;
+        function showToast(msg, isError = false) {
+            const el = document.getElementById('toast-notification');
+            el.innerText = msg;
+            el.className = `fixed bottom-5 right-5 z-[60] max-w-sm px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-semibold whitespace-pre-line ${isError ? 'bg-red-800 text-white border border-red-400' : 'bg-gray-900 text-white border border-emerald-500/40'}`;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 4000);
+        }
+
+        function openConfirmModal(msg, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-modal-message').innerText = msg;
+            modal.classList.remove('hidden');
+            const okBtn = document.getElementById('confirm-modal-ok');
+            const cancelBtn = document.getElementById('confirm-modal-cancel');
+            const cleanup = () => modal.classList.add('hidden');
+            okBtn.onclick = () => { cleanup(); onConfirm(); };
+            cancelBtn.onclick = cleanup;
+        }
+
 
         let registeredUsers = [
             { email: "bankpetstation@gmail.com", pass: "1234", name: "คุณแบงค์ (นักบัญชี)", role: "accountant" }
@@ -702,8 +1061,15 @@
             }
         };
 
+        // ข้อมูลใบแจ้งหนี้จากระบบเอกสารหลักฐานของเถ้าแก่ (Owner DocSync)
+        const ownerDocInvoices = {
+            "DOC-INV-2026-089": { invNo: "INV-JRK-8821", orderId: "TX-ORD-501", amount: 35000, docDate: "2026-11-28" },
+            "DOC-INV-2026-090": { invNo: "INV-SPS-4410", orderId: "TX-ORD-502", amount: 48200, docDate: "2026-11-27" },
+            "DOC-INV-2026-091": { invNo: "INV-SYB-1129", orderId: "TX-ORD-503", amount: 29800, docDate: "2026-11-26" }
+        };
+
         // โครงสร้างสมุดรายวันแบบบัญชีคู่จริง (lines: [{ side: 'Dr'|'Cr', account, category, amount }])
-        // category: 'cash' | 'inventory' | 'input_vat' | 'ap' | 'output_vat' | 'wht_payable' | 'contra_rev' | 'expense'
+        // category: 'cash' | 'ar' | 'inventory' | 'input_vat' | 'ap' | 'output_vat' | 'wht_payable' | 'equity' | 'revenue' | 'contra_rev' | 'expense'
         let journalEntries = [];
         let posRevenueMockupData = {};
 
@@ -721,36 +1087,83 @@
                 {
                     id: 'PUR-2026-001',
                     date: today,
+                    docDate: today,
                     ref: 'INV-JRK-8801',
                     partner: 'บ. จรัญกิจ (Imperial Paw)',
                     type: 'purchase',
                     voided: false,
                     lines: [
-                        { side: 'Dr', account: 'สินค้าคงเหลือ (Inventory - อาหารสัตว์ยกเว้น VAT)', category: 'inventory', amount: 15000 },
-                        { side: 'Cr', account: 'ธนาคารกสิกรไทย (0659252594 - ธัญวลัย)', category: 'cash', amount: 15000 }
+                        { side: 'Dr', account: '[หมวด 1 สินทรัพย์] สินค้าคงเหลือ (Inventory - อาหารสัตว์ยกเว้น VAT)', category: 'inventory', amount: 15000 },
+                        { side: 'Cr', account: '[หมวด 1 สินทรัพย์] ธนาคารกสิกรไทย (0659252594 - ธัญวลัย)', category: 'cash', amount: 15000 }
+                    ]
+                },
+                {
+                    id: 'PUR-2026-002',
+                    date: today,
+                    docDate: today,
+                    ref: 'INV-SYB-1102',
+                    partner: 'Sanya Bentonite & ซันโปะ',
+                    type: 'purchase',
+                    voided: false,
+                    lines: [
+                        { side: 'Dr', account: '[หมวด 1 สินทรัพย์] สินค้าคงเหลือ (ทรายแมว)', category: 'inventory', amount: 9345.79 },
+                        { side: 'Dr', account: '[หมวด 1 สินทรัพย์] ภาษีซื้อ (Input VAT 7%)', category: 'input_vat', amount: 654.21 },
+                        { side: 'Cr', account: '[หมวด 2 หนี้สิน] เจ้าหนี้การค้า - Sanya Bentonite', category: 'ap', amount: 10000 }
                     ]
                 },
                 {
                     id: 'EXP-2026-001',
                     date: today,
+                    docDate: today,
                     ref: 'PEA-2026-11',
                     partner: 'การไฟฟ้าส่วนภูมิภาค (PEA)',
                     type: 'opex',
                     voided: false,
                     lines: [
-                        { side: 'Dr', account: 'ค่าไฟฟ้า (Expense)', category: 'expense', amount: 3500 },
-                        { side: 'Cr', account: 'ธนาคารกสิกรไทย (0659252594 - ธัญวลัย)', category: 'cash', amount: 3500 }
+                        { side: 'Dr', account: '[หมวด 5 ค่าใช้จ่าย] ค่าไฟฟ้า (Expense)', category: 'expense', amount: 3500 },
+                        { side: 'Cr', account: '[หมวด 1 สินทรัพย์] ธนาคารกสิกรไทย (0659252594 - ธัญวลัย)', category: 'cash', amount: 3500 }
+                    ]
+                },
+                {
+                    id: 'INC-2026-001',
+                    date: today,
+                    docDate: today,
+                    ref: 'B2B-2026-301',
+                    partner: 'ฟาร์มแมวเหมียวภาคใต้ (B2B)',
+                    type: 'income',
+                    voided: false,
+                    lines: [
+                        { side: 'Dr', account: '[หมวด 1 สินทรัพย์] ธนาคารไทยพาณิชย์ (0867005280)', category: 'cash', amount: 15000 },
+                        { side: 'Cr', account: '[หมวด 4 รายได้] รายได้จากการขาย (ระบบเถ้าแก่ B2B)', category: 'revenue', amount: 15000 }
+                    ]
+                },
+                {
+                    id: 'EQ-2026-001',
+                    date: today,
+                    docDate: today,
+                    ref: 'EQ-INIT-01',
+                    partner: 'คุณเมมิ / เถ้าแก่ (เจ้าของร้าน)',
+                    type: 'equity',
+                    voided: false,
+                    lines: [
+                        { side: 'Dr', account: '[หมวด 1 สินทรัพย์] ธนาคารกสิกรไทย (0659252594)', category: 'cash', amount: 50000 },
+                        { side: 'Cr', account: '[หมวด 3 ส่วนของเจ้าของ] ทุนเจ้าของกิจการ', category: 'equity', amount: 50000 }
                     ]
                 }
             ];
         }
 
         function saveStateToStorage() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ journalEntries }));
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ journalEntries }));
+            } catch (e) {}
         }
 
         function loadStateFromStorage() {
-            const raw = localStorage.getItem(STORAGE_KEY);
+            let raw = null;
+            try {
+                raw = localStorage.getItem(STORAGE_KEY);
+            } catch (e) {}
             if (raw) {
                 try {
                     const parsed = JSON.parse(raw);
@@ -765,11 +1178,13 @@
         }
 
         function resetDemoData() {
-            if (!confirm('ต้องการรีเซ็ตข้อมูลสมุดรายวันกลับเป็นค่าเริ่มต้นใช่หรือไม่?')) return;
-            journalEntries = getInitialDemoEntries();
-            saveStateToStorage();
-            setQuickDateFilter('all');
-            updateFinancialStatements();
+            openConfirmModal('ต้องการรีเซ็ตข้อมูลสมุดรายวันกลับเป็นค่าเริ่มต้นใช่หรือไม่?', () => {
+                journalEntries = getInitialDemoEntries();
+                saveStateToStorage();
+                setQuickDateFilter('all');
+                updateFinancialStatements();
+                showToast('✅ รีเซ็ตข้อมูลจำลองเรียบร้อยแล้ว');
+            });
         }
 
         // สร้างข้อมูลจำลองรายรับ POS แบบ Deterministic (ค่าคงที่ต่อวัน ไม่เปลี่ยนทุกครั้งที่รีเฟรช)
@@ -880,9 +1295,9 @@
             switchAuthTab('login');
         }
 
-        // ================= การสลับแท็บหลัก (3 แท็บใช้งานจริง) =================
+        // ================= การสลับแท็บหลัก (4 แท็บใช้งานจริง) =================
         function switchMainTab(tab) {
-            const tabs = ['purchase', 'opex', 'tax'];
+            const tabs = ['purchase', 'opex', 'tax', 'income', 'settlement', 'equity'];
             tabs.forEach(t => {
                 document.getElementById(`form-${t}-container`).classList.add('hidden');
                 document.getElementById(`btn-${t}`).className = "px-4 py-2 text-sm font-bold rounded-xl transition text-white hover:bg-red-700/80";
@@ -891,7 +1306,20 @@
             document.getElementById(`btn-${tab}`).className = "px-4 py-2 text-sm font-bold rounded-xl transition bg-white text-red-700 shadow";
         }
 
-        // ================= แท็บ 1: ตรวจสอบรับสินค้า (Purchase & Inventory) =================
+        // ================= แท็บ 1: ตรวจสอบรับสินค้า (Purchase & Inventory + กระทบยอดใบแจ้งหนี้เถ้าแก่) =================
+        function loadOwnerInvoiceMockup() {
+            const docId = document.getElementById('purOwnerInvoiceId').value;
+            const doc = ownerDocInvoices[docId];
+            if (doc) {
+                document.getElementById('purVendorInv').value = doc.invNo;
+                document.getElementById('purDocDate').value = doc.docDate;
+                document.getElementById('purOrderId').value = doc.orderId;
+                loadPurchaseOrderMockup();
+            } else {
+                updatePurchaseReconciliation();
+            }
+        }
+
         function loadPurchaseOrderMockup() {
             const orderId = document.getElementById('purOrderId').value;
             const customBox = document.getElementById('customSupplierBox');
@@ -917,6 +1345,38 @@
             document.getElementById('purBankAcc').disabled = (payType === 'CREDIT');
         }
 
+        function updatePurchaseReconciliation() {
+            const docId = document.getElementById('purOwnerInvoiceId').value;
+            const rawAmt = parseFloat(document.getElementById('purAmount').value) || 0;
+            const vatType = document.getElementById('purVatType').value;
+            const totalActual = vatType === 'EXC7' ? Number((rawAmt * 1.07).toFixed(2)) : rawAmt;
+
+            const box = document.getElementById('purInvoiceReconcileBox');
+            const badge = document.getElementById('purReconcileBadge');
+            const detail = document.getElementById('purReconcileDetail');
+            const doc = ownerDocInvoices[docId];
+
+            if (!doc) {
+                box.className = "bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs space-y-1 text-gray-700";
+                badge.innerText = "ระบุใบแจ้งหนี้เอง (Manual)";
+                badge.className = "text-gray-700";
+                detail.innerText = `ยอดรับสินค้าสุทธิ: ${totalActual.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿`;
+                return;
+            }
+
+            const diff = Number((totalActual - doc.amount).toFixed(2));
+            if (Math.abs(diff) < 0.01) {
+                box.className = "bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3 text-xs space-y-1 text-emerald-900";
+                badge.innerText = "ตรงกัน (Matched ✓)";
+                badge.className = "text-emerald-700";
+            } else {
+                box.className = "bg-amber-50 border border-amber-300 rounded-2xl p-3 text-xs space-y-1 text-amber-900";
+                badge.innerText = "⚠️ พบยอดต่าง (Variance)";
+                badge.className = "text-red-700";
+            }
+            detail.innerText = `ยอดใบแจ้งหนี้ระบบเถ้าแก่ (${doc.invNo}): ${doc.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿ | ยอดรับจริง: ${totalActual.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿ | ผลต่าง: ${diff.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿`;
+        }
+
         function updatePurchasePreviewCalc() {
             const rawAmt = parseFloat(document.getElementById('purAmount').value) || 0;
             const vatType = document.getElementById('purVatType').value;
@@ -937,16 +1397,20 @@
                 <span>ภาษีซื้อ: ${vat.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ฿</span>
                 <span>สุทธิ: ${total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ฿</span>
             `;
+            updatePurchaseReconciliation();
         }
 
         function processPurchaseEntry() {
             if (!document.getElementById('auditCheckQty').checked || !document.getElementById('auditCheckPrice').checked) {
-                alert('⚠️ กรุณาติ๊กยืนยันการตรวจสอบ 3-Way Matching ให้ครบก่อนลงบัญชี');
+                showToast('⚠️ กรุณาติ๊กยืนยันการตรวจสอบ 3-Way Matching ให้ครบก่อนลงบัญชี', true);
                 return;
             }
 
             const dateStr = document.getElementById('purDate').value || getLocalTodayDateString();
+            const docDateStr = document.getElementById('purDocDate').value || dateStr;
+            const ownerDocId = document.getElementById('purOwnerInvoiceId').value;
             const vendorInv = document.getElementById('purVendorInv').value.trim() || 'NO-INV';
+            const refCombined = ownerDocId !== 'MANUAL' ? `${vendorInv} [${ownerDocId}]` : vendorInv;
             const orderId = document.getElementById('purOrderId').value;
             const supplier = orderId === 'CUSTOM'
                 ? (document.getElementById('purCustomSupplier').value.trim() || 'ซัพพลายเออร์ทั่วไป')
@@ -957,7 +1421,7 @@
             const bankAcc = document.getElementById('purBankAcc').value;
 
             if (rawAmt <= 0) {
-                alert('กรุณาระบุยอดเงินมากกว่า 0 บาท');
+                showToast('กรุณาระบุยอดเงินมากกว่า 0 บาท', true);
                 return;
             }
 
@@ -973,27 +1437,27 @@
             }
 
             const lines = [
-                { side: 'Dr', account: `สินค้าคงเหลือ (${orderId})`, category: 'inventory', amount: goods }
+                { side: 'Dr', account: `[หมวด 1 สินทรัพย์] สินค้าคงเหลือ (${orderId})`, category: 'inventory', amount: goods }
             ];
             if (vat > 0) {
-                lines.push({ side: 'Dr', account: 'ภาษีซื้อ (Input VAT 7%)', category: 'input_vat', amount: vat });
+                lines.push({ side: 'Dr', account: '[หมวด 1 สินทรัพย์] ภาษีซื้อ (Input VAT 7%)', category: 'input_vat', amount: vat });
             }
             if (payType === 'PAID') {
-                lines.push({ side: 'Cr', account: bankAcc, category: 'cash', amount: total });
+                lines.push({ side: 'Cr', account: `[หมวด 1 สินทรัพย์] ${bankAcc}`, category: 'cash', amount: total });
             } else {
-                lines.push({ side: 'Cr', account: `เจ้าหนี้การค้า - ${supplier}`, category: 'ap', amount: total });
+                lines.push({ side: 'Cr', account: `[หมวด 2 หนี้สิน] เจ้าหนี้การค้า - ${supplier}`, category: 'ap', amount: total });
             }
 
             const newId = `PUR-${Date.now().toString().slice(-6)}`;
             journalEntries.unshift({
-                id: newId, date: dateStr, ref: vendorInv, partner: supplier,
+                id: newId, date: dateStr, docDate: docDateStr, ref: refCombined, partner: supplier,
                 type: 'purchase', voided: false, lines
             });
 
             saveStateToStorage();
             filterJournalByDateRange();
             updateFinancialStatements();
-            alert(`✅ บันทึกรับสินค้า (${newId}) ลงสมุดรายวันสำเร็จ!\nยอดสุทธิ: ${total.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿`);
+            showToast(`✅ บันทึกรับสินค้า (${newId}) ลงสมุดรายวันสำเร็จ!\nอ้างอิงใบแจ้งหนี้: ${refCombined}\nยอดสุทธิ: ${total.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿`);
         }
 
         // ================= แท็บ 2: ค่าใช้จ่ายร้าน (OPEX & WHT) =================
@@ -1011,10 +1475,11 @@
 
         function processOpexEntry() {
             if (!document.getElementById('checkOpexMatch').checked) {
-                alert('⚠️ กรุณายืนยันตรวจสอบสลิปและใบเสร็จก่อนลงบัญชี');
+                showToast('⚠️ กรุณายืนยันตรวจสอบสลิปและใบเสร็จก่อนลงบัญชี', true);
                 return;
             }
             const dateStr = document.getElementById('opexDate').value || getLocalTodayDateString();
+            const docDateStr = document.getElementById('opexDocDate').value || dateStr;
             const ref = document.getElementById('opexRef').value.trim() || 'SLIP-OPEX';
             const category = document.getElementById('expenseCategoryType').value;
             const payee = document.getElementById('opexPayee').value.trim() || 'ผู้รับเงินทั่วไป';
@@ -1023,7 +1488,7 @@
             const channel = document.getElementById('opexPaymentChannel').value;
 
             if (amount <= 0) {
-                alert('กรุณาระบุยอดเงินมากกว่า 0 บาท');
+                showToast('กรุณาระบุยอดเงินมากกว่า 0 บาท', true);
                 return;
             }
 
@@ -1031,23 +1496,23 @@
             const netPay = Number((amount - whtAmt).toFixed(2));
 
             const lines = [
-                { side: 'Dr', account: `${category} (Expense)`, category: 'expense', amount: amount },
-                { side: 'Cr', account: channel, category: 'cash', amount: netPay }
+                { side: 'Dr', account: `[หมวด 5 ค่าใช้จ่าย] ${category} (Expense)`, category: 'expense', amount: amount },
+                { side: 'Cr', account: `[หมวด 1 สินทรัพย์] ${channel}`, category: 'cash', amount: netPay }
             ];
             if (whtAmt > 0) {
-                lines.push({ side: 'Cr', account: `ภาษีหัก ณ ที่จ่ายค้างนำส่ง (${whtRate}%)`, category: 'wht_payable', amount: whtAmt });
+                lines.push({ side: 'Cr', account: `[หมวด 2 หนี้สิน] ภาษีหัก ณ ที่จ่ายค้างนำส่ง (${whtRate}%)`, category: 'wht_payable', amount: whtAmt });
             }
 
             const newId = `EXP-${Date.now().toString().slice(-6)}`;
             journalEntries.unshift({
-                id: newId, date: dateStr, ref, partner: payee,
+                id: newId, date: dateStr, docDate: docDateStr, ref, partner: payee,
                 type: 'opex', voided: false, lines
             });
 
             saveStateToStorage();
             filterJournalByDateRange();
             updateFinancialStatements();
-            alert(`✅ บันทึกค่าใช้จ่าย "${category}" สำเร็จ!\nโอนจริง: ${netPay.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿${whtAmt > 0 ? ` (หัก ณ ที่จ่าย ${whtAmt.toLocaleString()} ฿)` : ''}`);
+            showToast(`✅ บันทึกค่าใช้จ่าย "${category}" สำเร็จ!\nโอนจริง: ${netPay.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿${whtAmt > 0 ? ` (หัก ณ ที่จ่าย ${whtAmt.toLocaleString()} ฿)` : ''}`);
         }
 
         function openAddExpenseModal() { document.getElementById('add-expense-modal').classList.remove('hidden'); }
@@ -1057,7 +1522,7 @@
         }
         function submitNewExpenseCategory() {
             const val = document.getElementById('newExpenseName').value.trim();
-            if (!val) return alert('กรุณากรอกชื่อหมวดหมู่ค่าใช้จ่าย');
+            if (!val) return showToast('กรุณากรอกชื่อหมวดหมู่ค่าใช้จ่าย', true);
             const sel = document.getElementById('expenseCategoryType');
             const opt = document.createElement('option');
             opt.value = val;
@@ -1108,9 +1573,10 @@
             const addr = document.getElementById('taxCustomerAddr').value.trim() || 'จ.สุราษฎร์ธานี';
             const amount = parseFloat(document.getElementById('taxAmount').value) || 0;
             const cnReason = document.getElementById('cnReason').value.trim();
-            const todayStr = getLocalTodayDateString();
+            const postDateStr = document.getElementById('taxPostDate').value || getLocalTodayDateString();
+            const docDateStr = document.getElementById('taxDocDate').value || postDateStr;
 
-            if (amount <= 0) return alert('กรุณาระบุยอดเงินมากกว่า 0 บาท');
+            if (amount <= 0) return showToast('กรุณาระบุยอดเงินมากกว่า 0 บาท', true);
 
             const titles = {
                 RECEIPT: 'ใบเสร็จรับเงิน (Cash Receipt)',
@@ -1125,7 +1591,7 @@
             document.getElementById('modal-doc-title').innerText = `📄 ตัวอย่างเอกสาร: ${titles[docType]}`;
             document.getElementById('doc-badge-type').innerText = titles[docType];
             document.getElementById('print-doc-no').innerText = docNo;
-            document.getElementById('print-doc-date').innerText = todayStr;
+            document.getElementById('print-doc-date').innerText = docDateStr;
             document.getElementById('print-customer-name').innerText = customer;
             document.getElementById('print-customer-taxid').innerText = taxId;
             document.getElementById('print-customer-addr').innerText = addr;
@@ -1152,16 +1618,16 @@
             // เฉพาะใบลดหนี้ (CN) เท่านั้นที่ต้องลงรายการปรับลดยอดขายในสมุดรายวัน (ใบเสร็จ/ใบกำกับภาษีออกตามยอด POS ที่มีอยู่แล้ว เพื่อไม่ให้นับรายได้ซ้ำ)
             if (docType === 'CN') {
                 const lines = [
-                    { side: 'Dr', account: `รับคืนสินค้า / ใบลดหนี้ (${refId})`, category: 'contra_rev', amount: subtotalCalc }
+                    { side: 'Dr', account: `[หมวด 4 รายได้] รับคืนสินค้า / ใบลดหนี้ (${refId})`, category: 'contra_rev', amount: subtotalCalc }
                 ];
                 if (vatCalc > 0) {
-                    lines.push({ side: 'Dr', account: 'ภาษีขายลดลง (Output VAT - CN)', category: 'output_vat', amount: vatCalc });
+                    lines.push({ side: 'Dr', account: '[หมวด 2 หนี้สิน] ภาษีขายลดลง (Output VAT - CN)', category: 'output_vat', amount: vatCalc });
                 }
-                lines.push({ side: 'Cr', account: 'เงินสดหน้าร้าน / คืนเงินลูกค้า', category: 'cash', amount: amount });
+                lines.push({ side: 'Cr', account: '[หมวด 1 สินทรัพย์] เงินสดหน้าร้าน / คืนเงินลูกค้า', category: 'cash', amount: amount });
 
                 journalEntries.unshift({
                     id: `CN-${Date.now().toString().slice(-5)}`,
-                    date: todayStr, ref: docNo, partner: customer,
+                    date: postDateStr, docDate: docDateStr, ref: docNo, partner: customer,
                     type: 'cn', voided: false, lines
                 });
 
@@ -1173,9 +1639,360 @@
 
         function closeDocModal() { document.getElementById('doc-modal').classList.add('hidden'); }
 
-        // ================= สมุดรายวันทั่วไป + Audit Void + Export CSV =================
+        function printA4Document() {
+            window.print();
+        }
+
+        function downloadDocumentPDF() {
+            const element = document.getElementById('printable-document');
+            const docNo = (document.getElementById('print-doc-no').innerText || 'PetsStation_Doc').trim();
+            if (typeof html2pdf === 'undefined') {
+                showToast('⚠️ กำลังเตรียมระบบสร้าง PDF กรุณาใช้ปุ่ม พิมพ์เอกสาร (Save as PDF) แทนชั่วคราว', true);
+                window.print();
+                return;
+            }
+            showToast('⏳ กำลังสร้างไฟล์ PDF ขนาด A4...');
+            const opt = {
+                margin: [8, 8, 8, 8],
+                filename: `${docNo}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save().then(() => {
+                showToast(`✅ ดาวน์โหลดไฟล์ ${docNo}.pdf สำเร็จ!`);
+            }).catch(() => {
+                showToast('⚠️ ไม่สามารถสร้างไฟล์ PDF อัตโนมัติได้ กรุณากดพิมพ์แล้วเลือก Save as PDF', true);
+            });
+        }
+
+
+        // ================= แท็บ 4: ลิ้งค์รายรับ (POS & ระบบเถ้าแก่ ตามกฎ 5 หมวดบัญชี) =================
+        function autoBalanceIncomeRevenue() {
+            const source = document.getElementById('incomeSourceType').value;
+            const cashAmt = parseFloat(document.getElementById('incCashAmt').value) || 0;
+            const arAmt = parseFloat(document.getElementById('incArAmt').value) || 0;
+            const vatAmt = parseFloat(document.getElementById('incVatAmt').value) || 0;
+            const feeAmt = parseFloat(document.getElementById('incFeeAmt').value) || 0;
+            const totalDr = cashAmt + arAmt + feeAmt;
+            if (source === 'OWNER_CAPITAL') {
+                document.getElementById('incEquityAmt').value = Number(totalDr.toFixed(2));
+                document.getElementById('incRevenueAmt').value = 0;
+            } else {
+                document.getElementById('incRevenueAmt').value = Number(Math.max(0, totalDr - vatAmt).toFixed(2));
+                document.getElementById('incEquityAmt').value = 0;
+            }
+            updateIncomeRulePreview();
+        }
+
+        function syncPosIncomeByDate() {
+            const source = document.getElementById('incomeSourceType').value;
+            if (source !== 'POS') return;
+            const docDate = document.getElementById('incomeDocDate').value || document.getElementById('incomeDate').value || getLocalTodayDateString();
+            const pos = posRevenueMockupData[docDate];
+            document.getElementById('incomeRefNo').value = `POS-${docDate}`;
+            document.getElementById('incomePartner').value = `สรุปรายรับ POS ประจำวัน (${docDate})`;
+            if (pos) {
+                const cashAndBank = pos.cashAmount + pos.transferAmount + pos.creditCardAmount;
+                const revExVat = Number((cashAndBank + pos.receivableAmount - pos.totalTax).toFixed(2));
+                document.getElementById('incCashAmt').value = cashAndBank;
+                document.getElementById('incArAmt').value = pos.receivableAmount;
+                document.getElementById('incVatAmt').value = pos.totalTax;
+                document.getElementById('incDepositAmt').value = 0;
+                document.getElementById('incEquityAmt').value = 0;
+                document.getElementById('incRevenueAmt').value = revExVat;
+                document.getElementById('incFeeAmt').value = 0;
+            }
+            updateIncomeRulePreview();
+        }
+
+        function onIncomeSourceChange() {
+            const source = document.getElementById('incomeSourceType').value;
+            const ownerBox = document.getElementById('incomeOwnerRefBox');
+            if (source === 'POS') {
+                ownerBox.classList.add('hidden');
+                syncPosIncomeByDate();
+            } else if (source === 'OWNER_B2B') {
+                ownerBox.classList.remove('hidden');
+                loadOwnerIncomePreset();
+            } else if (source === 'OWNER_CAPITAL') {
+                ownerBox.classList.add('hidden');
+                document.getElementById('incomeRefNo').value = `CAP-${getLocalTodayDateString()}`;
+                document.getElementById('incomePartner').value = 'เถ้าแก่ (เพิ่มทุนเจ้าของกิจการ)';
+                document.getElementById('incCashAmt').value = 50000;
+                document.getElementById('incArAmt').value = 0;
+                document.getElementById('incVatAmt').value = 0;
+                document.getElementById('incDepositAmt').value = 0;
+                document.getElementById('incEquityAmt').value = 50000;
+                document.getElementById('incRevenueAmt').value = 0;
+                document.getElementById('incFeeAmt').value = 0;
+                updateIncomeRulePreview();
+            }
+        }
+
+        function loadOwnerIncomePreset() {
+            const sel = document.getElementById('incomeOwnerRefSelect');
+            const opt = sel.options[sel.selectedIndex];
+            if (!opt) return;
+            const cash = parseFloat(opt.getAttribute('data-cash')) || 0;
+            const ar = parseFloat(opt.getAttribute('data-ar')) || 0;
+            const vat = parseFloat(opt.getAttribute('data-vat')) || 0;
+            const fee = parseFloat(opt.getAttribute('data-fee')) || 0;
+            const rev = Number((cash + ar + fee - vat).toFixed(2));
+            document.getElementById('incomeRefNo').value = opt.value;
+            document.getElementById('incomePartner').value = opt.getAttribute('data-partner') || '';
+            document.getElementById('incCashAmt').value = cash;
+            document.getElementById('incArAmt').value = ar;
+            document.getElementById('incVatAmt').value = vat;
+            document.getElementById('incDepositAmt').value = 0;
+            document.getElementById('incEquityAmt').value = 0;
+            document.getElementById('incRevenueAmt').value = rev;
+            document.getElementById('incFeeAmt').value = fee;
+            updateIncomeRulePreview();
+        }
+
+        function buildIncomeJournalLines() {
+            const source = document.getElementById('incomeSourceType').value;
+            const cashAmt = parseFloat(document.getElementById('incCashAmt').value) || 0;
+            const arAmt = parseFloat(document.getElementById('incArAmt').value) || 0;
+            const vatAmt = parseFloat(document.getElementById('incVatAmt').value) || 0;
+            const depositAmt = parseFloat(document.getElementById('incDepositAmt').value) || 0;
+            const equityAmt = parseFloat(document.getElementById('incEquityAmt').value) || 0;
+            const revenueAmt = parseFloat(document.getElementById('incRevenueAmt').value) || 0;
+            const feeAmt = parseFloat(document.getElementById('incFeeAmt').value) || 0;
+            const bankAcc = document.getElementById('incBankAcc').value;
+
+            const lines = [];
+            if (cashAmt > 0) {
+                lines.push({ side: 'Dr', account: `[หมวด 1 สินทรัพย์] ${bankAcc}`, category: 'cash', amount: cashAmt });
+            }
+            if (arAmt > 0) {
+                lines.push({ side: 'Dr', account: '[หมวด 1 สินทรัพย์] ลูกหนี้การค้า', category: 'ar', amount: arAmt });
+            }
+            if (feeAmt > 0) {
+                lines.push({ side: 'Dr', account: '[หมวด 5 ค่าใช้จ่าย] ค่าธรรมเนียม/ส่วนลดจ่าย', category: 'expense', amount: feeAmt });
+            }
+            if (vatAmt > 0) {
+                lines.push({ side: 'Cr', account: '[หมวด 2 หนี้สิน] ภาษีขายค้างนำส่ง (Output VAT 7%)', category: 'output_vat', amount: vatAmt });
+            }
+            if (depositAmt > 0) {
+                lines.push({ side: 'Cr', account: '[หมวด 2 หนี้สิน] เงินมัดจำ / รายได้รับล่วงหน้า', category: 'ap', amount: depositAmt });
+            }
+            if (equityAmt > 0) {
+                lines.push({ side: 'Cr', account: '[หมวด 3 ส่วนของเจ้าของ] ทุนเจ้าของกิจการ', category: 'equity', amount: equityAmt });
+            }
+            if (revenueAmt > 0) {
+                lines.push({ side: 'Cr', account: `[หมวด 4 รายได้] รายได้จากการขาย (${source === 'POS' ? 'POS' : 'ระบบเถ้าแก่ B2B'})`, category: 'revenue', amount: revenueAmt });
+            }
+            return lines;
+        }
+
+        function updateIncomeRulePreview() {
+            const lines = buildIncomeJournalLines();
+            const box = document.getElementById('incomeRulePreviewBox');
+            if (lines.length === 0) {
+                box.innerHTML = '<div class="text-gray-400">ระบุยอดเงินด้านบนเพื่อดูการลงบัญชี Dr./Cr.</div>';
+                return;
+            }
+            const drSum = lines.filter(l => l.side === 'Dr').reduce((s, l) => s + l.amount, 0);
+            const crSum = lines.filter(l => l.side === 'Cr').reduce((s, l) => s + l.amount, 0);
+            const balanced = Math.abs(drSum - crSum) < 0.01;
+            const linesHtml = lines.map(l => {
+                const cls = l.side === 'Dr' ? 'font-bold text-red-700' : 'text-emerald-800 pl-3 font-semibold';
+                return `<div class="${cls}">${l.side}. ${l.account} : ${l.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿</div>`;
+            }).join('');
+            const summaryHtml = `<div class="mt-2 pt-2 border-t border-gray-200 flex justify-between font-bold ${balanced ? 'text-emerald-700' : 'text-red-700'}"><span>รวม Dr: ${drSum.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿ | Cr: ${crSum.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿</span><span>${balanced ? 'สมดุล (Dr = Cr) ✓' : 'ไม่สมดุล ✗'}</span></div>`;
+            box.innerHTML = linesHtml + summaryHtml;
+        }
+
+        function processIncomeLinkEntry() {
+            const postDate = document.getElementById('incomeDate').value || getLocalTodayDateString();
+            const docDate = document.getElementById('incomeDocDate').value || postDate;
+            const source = document.getElementById('incomeSourceType').value;
+            const refNo = document.getElementById('incomeRefNo').value.trim() || 'INC-REF';
+            const partner = document.getElementById('incomePartner').value.trim() || 'รายรับทั่วไป';
+            const lines = buildIncomeJournalLines();
+
+            const drSum = lines.filter(l => l.side === 'Dr').reduce((s, l) => s + l.amount, 0);
+            const crSum = lines.filter(l => l.side === 'Cr').reduce((s, l) => s + l.amount, 0);
+            if (drSum <= 0 || Math.abs(drSum - crSum) > 0.01) {
+                showToast('⚠️ ยอดเดบิตและเครดิตไม่สมดุล หรือยอดเงินเป็น 0 กรุณาตรวจสอบอีกครั้ง', true);
+                return;
+            }
+
+            const commitIncome = () => {
+                const newId = `INC-${Date.now().toString().slice(-6)}`;
+                journalEntries.unshift({
+                    id: newId,
+                    date: postDate,
+                    docDate: docDate,
+                    ref: refNo,
+                    partner: partner,
+                    type: 'income',
+                    excludeFromFS: (source === 'POS'),
+                    voided: false,
+                    lines
+                });
+
+                saveStateToStorage();
+                filterJournalByDateRange();
+                updateFinancialStatements();
+                showToast(`✅ บันทึกลิ้งค์รายรับ (${newId}) ลงสมุดรายวันสำเร็จ!\nยอดรวม: ${drSum.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿`);
+            };
+
+            // ป้องกันการลงรายรับ POS ซ้ำวันเดิม (Audit Duplicate Guard)
+            const duplicate = journalEntries.find(e => !e.voided && e.type === 'income' && e.ref === refNo);
+            if (duplicate) {
+                openConfirmModal(`⚠️ พบรายการอ้างอิง "${refNo}" ถูกลงสมุดรายวันไปแล้ว (${duplicate.id})\nต้องการบันทึกซ้ำอีกหรือไม่?`, commitIncome);
+                return;
+            }
+            commitIncome();
+        }
+
+
+        // ================= แท็บ 5: ชำระหนี้เจ้าหนี้ & นำส่งภาษี (หมวด 2 หนี้สิน) =================
+        function onSettleTypeChange() {
+            const t = document.getElementById('settleType').value;
+            const vatBox = document.getElementById('settleInputVatBox');
+            if (t === 'AP_PAY') {
+                vatBox.classList.add('hidden');
+                document.getElementById('settleRef').value = 'AP-PAY-2026-01';
+                document.getElementById('settlePartner').value = 'บ. จรัญกิจ (Imperial Paw)';
+                document.getElementById('settleAmount').value = 15000;
+                document.getElementById('settleInputVatAmt').value = 0;
+            } else if (t === 'VAT_SETTLE') {
+                vatBox.classList.remove('hidden');
+                document.getElementById('settleRef').value = 'PP30-2026-11';
+                document.getElementById('settlePartner').value = 'กรมสรรพากร (ภ.พ.30)';
+                document.getElementById('settleAmount').value = 5000;
+                document.getElementById('settleInputVatAmt').value = 1500;
+            } else {
+                vatBox.classList.add('hidden');
+                document.getElementById('settleRef').value = 'PND-2026-11';
+                document.getElementById('settlePartner').value = 'กรมสรรพากร (ภ.ง.ด. 1/3/53)';
+                document.getElementById('settleAmount').value = 1000;
+                document.getElementById('settleInputVatAmt').value = 0;
+            }
+            updateSettlementPreview();
+        }
+
+        function buildSettlementLines() {
+            const t = document.getElementById('settleType').value;
+            const partner = document.getElementById('settlePartner').value.trim() || 'คู่ค้า/สรรพากร';
+            const amt = parseFloat(document.getElementById('settleAmount').value) || 0;
+            const inputVat = parseFloat(document.getElementById('settleInputVatAmt').value) || 0;
+            const bank = document.getElementById('settleBankAcc').value;
+
+            const lines = [];
+            if (amt <= 0) return lines;
+
+            if (t === 'AP_PAY') {
+                lines.push({ side: 'Dr', account: `[หมวด 2 หนี้สิน] เจ้าหนี้การค้า - ${partner}`, category: 'ap', amount: amt });
+                lines.push({ side: 'Cr', account: `[หมวด 1 สินทรัพย์] ${bank}`, category: 'cash', amount: amt });
+            } else if (t === 'VAT_SETTLE') {
+                const netPay = Number(Math.max(0, amt - inputVat).toFixed(2));
+                lines.push({ side: 'Dr', account: '[หมวด 2 หนี้สิน] ภาษีขายค้างนำส่ง (ปิด ภ.พ.30)', category: 'output_vat', amount: amt });
+                if (inputVat > 0) {
+                    lines.push({ side: 'Cr', account: '[หมวด 1 สินทรัพย์] ภาษีซื้อ (ใช้เครดิตภาษี)', category: 'input_vat', amount: inputVat });
+                }
+                if (netPay > 0) {
+                    lines.push({ side: 'Cr', account: `[หมวด 1 สินทรัพย์] ${bank} (นำส่งสรรพากร)`, category: 'cash', amount: netPay });
+                }
+            } else {
+                lines.push({ side: 'Dr', account: '[หมวด 2 หนี้สิน] ภาษีหัก ณ ที่จ่ายค้างนำส่ง', category: 'wht_payable', amount: amt });
+                lines.push({ side: 'Cr', account: `[หมวด 1 สินทรัพย์] ${bank}`, category: 'cash', amount: amt });
+            }
+            return lines;
+        }
+
+        function updateSettlementPreview() {
+            const lines = buildSettlementLines();
+            const box = document.getElementById('settlementPreviewBox');
+            if (!lines.length) {
+                box.innerHTML = '<div class="text-gray-400">กรอกยอดเงินเพื่อดูการลงบัญชี</div>';
+                return;
+            }
+            box.innerHTML = lines.map(l => `<div class="${l.side === 'Dr' ? 'font-bold text-red-700' : 'text-emerald-800 pl-3 font-semibold'}">${l.side}. ${l.account} : ${l.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿</div>`).join('');
+        }
+
+        function processSettlementEntry() {
+            const postDate = document.getElementById('settleDate').value || getLocalTodayDateString();
+            const docDate = document.getElementById('settleDocDate').value || postDate;
+            const ref = document.getElementById('settleRef').value.trim() || 'SETTLE-REF';
+            const partner = document.getElementById('settlePartner').value.trim() || 'คู่ค้า/สรรพากร';
+            const lines = buildSettlementLines();
+            const drSum = lines.filter(l => l.side === 'Dr').reduce((s, l) => s + l.amount, 0);
+            const crSum = lines.filter(l => l.side === 'Cr').reduce((s, l) => s + l.amount, 0);
+            if (drSum <= 0 || Math.abs(drSum - crSum) > 0.01) {
+                return showToast('⚠️ ยอดเดบิตและเครดิตไม่สมดุล (เช่น ภาษีซื้อมากกว่าภาษีขาย) กรุณาตรวจสอบ', true);
+            }
+            const newId = `SET-${Date.now().toString().slice(-6)}`;
+            journalEntries.unshift({ id: newId, date: postDate, docDate, ref, partner, type: 'settlement', voided: false, lines });
+            saveStateToStorage();
+            filterJournalByDateRange();
+            updateFinancialStatements();
+            showToast(`✅ บันทึกล้างหนี้สิน/นำส่งภาษี (${newId}) สำเร็จ!`);
+        }
+
+        // ================= แท็บ 6: จัดการทุน & ถอนใช้ส่วนตัว (หมวด 3 ส่วนของเจ้าของ) =================
+        function buildEquityLines() {
+            const eqType = document.getElementById('eqType').value;
+            const amt = parseFloat(document.getElementById('eqAmount').value) || 0;
+            const bank = document.getElementById('eqBankAcc').value;
+            if (amt <= 0) return [];
+            if (eqType === 'CAPITAL_IN') {
+                return [
+                    { side: 'Dr', account: `[หมวด 1 สินทรัพย์] ${bank}`, category: 'cash', amount: amt },
+                    { side: 'Cr', account: '[หมวด 3 ส่วนของเจ้าของ] ทุนเจ้าของกิจการ', category: 'equity', amount: amt }
+                ];
+            }
+            return [
+                { side: 'Dr', account: '[หมวด 3 ส่วนของเจ้าของ] ถอนใช้ส่วนตัว (Drawings)', category: 'equity', amount: amt },
+                { side: 'Cr', account: `[หมวด 1 สินทรัพย์] ${bank}`, category: 'cash', amount: amt }
+            ];
+        }
+
+        function updateEquityPreview() {
+            const lines = buildEquityLines();
+            const box = document.getElementById('equityPreviewBox');
+            if (!lines.length) {
+                box.innerHTML = '<div class="text-gray-400">กรอกจำนวนเงินเพื่อดูการลงบัญชี</div>';
+                return;
+            }
+            box.innerHTML = lines.map(l => `<div class="${l.side === 'Dr' ? 'font-bold text-red-700' : 'text-emerald-800 pl-3 font-semibold'}">${l.side}. ${l.account} : ${l.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} ฿</div>`).join('');
+        }
+
+        function processEquityEntry() {
+            const postDate = document.getElementById('eqDate').value || getLocalTodayDateString();
+            const docDate = document.getElementById('eqDocDate').value || postDate;
+            const ref = document.getElementById('eqRef').value.trim() || 'EQ-REF';
+            const partner = document.getElementById('eqOwnerName').value.trim() || 'เจ้าของกิจการ';
+            const lines = buildEquityLines();
+            if (!lines.length) return showToast('กรุณาระบุจำนวนเงินมากกว่า 0 บาท', true);
+            const newId = `EQ-${Date.now().toString().slice(-6)}`;
+            journalEntries.unshift({ id: newId, date: postDate, docDate, ref, partner, type: 'equity', voided: false, lines });
+            saveStateToStorage();
+            filterJournalByDateRange();
+            updateFinancialStatements();
+            showToast(`✅ บันทึกรายการส่วนของเจ้าของ (${newId}) สำเร็จ!`);
+        }
+
+
+        // ================= สมุดรายวันทั่วไป + Filter รายปี & 2 รอบก่อนจ่ายภาษี + Audit Void + Export CSV =================
+        function onJournalYearSelectChange() {
+            const start = document.getElementById('startDate').value;
+            if (start && start.endsWith('-01-01')) {
+                setQuickDateFilter('h1');
+            } else if (start && start.endsWith('-07-01')) {
+                setQuickDateFilter('h2');
+            } else {
+                setQuickDateFilter('year');
+            }
+        }
+
         function setQuickDateFilter(mode) {
             const today = getLocalTodayDateString();
+            const selYear = document.getElementById('journalYearSelect') ? document.getElementById('journalYearSelect').value : today.slice(0, 4);
             if (mode === 'today') {
                 document.getElementById('startDate').value = today;
                 document.getElementById('endDate').value = today;
@@ -1183,6 +2000,15 @@
                 const ym = today.slice(0, 7);
                 document.getElementById('startDate').value = `${ym}-01`;
                 document.getElementById('endDate').value = `${ym}-31`;
+            } else if (mode === 'h1') {
+                document.getElementById('startDate').value = `${selYear}-01-01`;
+                document.getElementById('endDate').value = `${selYear}-06-30`;
+            } else if (mode === 'h2') {
+                document.getElementById('startDate').value = `${selYear}-07-01`;
+                document.getElementById('endDate').value = `${selYear}-12-31`;
+            } else if (mode === 'year') {
+                document.getElementById('startDate').value = `${selYear}-01-01`;
+                document.getElementById('endDate').value = `${selYear}-12-31`;
             } else {
                 document.getElementById('startDate').value = '2025-01-01';
                 document.getElementById('endDate').value = '2026-12-31';
@@ -1190,39 +2016,57 @@
             filterJournalByDateRange();
         }
 
+        function getLineAccountGroup(category) {
+            if (['cash', 'ar', 'inventory', 'input_vat', 'accum_dep'].includes(category)) return '1';
+            if (['ap', 'output_vat', 'wht_payable'].includes(category)) return '2';
+            if (category === 'equity') return '3';
+            if (['revenue', 'contra_rev'].includes(category)) return '4';
+            if (['expense', 'cogs_adj'].includes(category)) return '5';
+            return '0';
+        }
+
         function filterJournalByDateRange() {
             const start = document.getElementById('startDate').value || '2000-01-01';
             const end = document.getElementById('endDate').value || '2099-12-31';
-            const filtered = journalEntries.filter(item => item.date >= start && item.date <= end);
+            const catFilter = document.getElementById('journalCategoryFilter') ? document.getElementById('journalCategoryFilter').value : 'ALL';
+            const filtered = journalEntries.filter(item => {
+                if (item.date < start || item.date > end) return false;
+                if (catFilter === 'ALL') return true;
+                return item.lines.some(l => getLineAccountGroup(l.category) === catFilter);
+            });
             renderJournalTable(filtered);
-            document.getElementById('periodSummaryLabel').innerText = `สรุปยอด (${filtered.length} รายการ | ${start} ถึง ${end}):`;
+            const catText = catFilter === 'ALL' ? 'ทุกหมวด' : `หมวด ${catFilter}`;
+            document.getElementById('periodSummaryLabel').innerText = `สรุปยอด (${filtered.length} รายการ | ${catText} | ${start} ถึง ${end}):`;
         }
 
         function voidJournalEntry(entryId) {
             const target = journalEntries.find(e => e.id === entryId);
             if (!target || target.voided) return;
-            if (!confirm(`ยืนยันการกลับรายการ (Void/Reversing Entry) สำหรับ ${entryId}?\n(ตามหลัก Audit จะไม่ลบประวัติเดิม แต่จะสร้างรายการกลับด้านแทน)`)) return;
+            openConfirmModal(`ยืนยันการกลับรายการ (Void/Reversing Entry) สำหรับ ${entryId}?\n(ตามหลัก Audit จะไม่ลบประวัติเดิม แต่จะสร้างรายการกลับด้านแทน)`, () => {
+                target.voided = true;
+                const reversedLines = target.lines.map(l => ({
+                    ...l,
+                    side: l.side === 'Dr' ? 'Cr' : 'Dr',
+                    account: `[กลับรายการ] ${l.account}`
+                }));
 
-            target.voided = true;
-            const reversedLines = target.lines.map(l => ({
-                ...l,
-                side: l.side === 'Dr' ? 'Cr' : 'Dr',
-                account: `[กลับรายการ] ${l.account}`
-            }));
+                journalEntries.unshift({
+                    id: `REV-${entryId}`,
+                    date: getLocalTodayDateString(),
+                    docDate: target.docDate || target.date,
+                    ref: `VOID-${target.ref}`,
+                    partner: target.partner,
+                    type: 'reversal',
+                    excludeFromFS: target.excludeFromFS || false,
+                    voided: true,
+                    lines: reversedLines
+                });
 
-            journalEntries.unshift({
-                id: `REV-${entryId}`,
-                date: getLocalTodayDateString(),
-                ref: `VOID-${target.ref}`,
-                partner: target.partner,
-                type: 'reversal',
-                voided: true,
-                lines: reversedLines
+                saveStateToStorage();
+                filterJournalByDateRange();
+                updateFinancialStatements();
+                showToast(`✅ กลับรายการ ${entryId} เรียบร้อยแล้ว`);
             });
-
-            saveStateToStorage();
-            filterJournalByDateRange();
-            updateFinancialStatements();
         }
 
         function renderJournalTable(dataArray) {
@@ -1247,12 +2091,15 @@
                     ...crLines.map(l => `<div class="text-gray-600 pl-3">Cr. ${l.account} <span class="text-gray-400">(${l.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })})</span></div>`)
                 ].join('');
 
+                const docDateBadge = entry.docDate ? `<div class="text-[10px] text-amber-700">เอกสาร: ${entry.docDate}</div>` : '';
+
                 const row = document.createElement('tr');
                 row.className = entry.voided ? 'bg-gray-50/70 opacity-65' : 'hover:bg-red-50/20';
                 row.innerHTML = `
                     <td class="p-3 align-top">
                         <div class="font-bold text-gray-900">${entry.id}</div>
-                        <div class="text-[11px] text-gray-500">${entry.date}</div>
+                        <div class="text-[11px] text-gray-500">ลงบัญชี: ${entry.date}</div>
+                        ${docDateBadge}
                         <div class="text-[11px] text-gray-400 truncate max-w-[130px]" title="${entry.partner}">${entry.partner}</div>
                     </td>
                     <td class="p-3 align-top space-y-0.5">${descHtml}</td>
@@ -1279,10 +2126,10 @@
         }
 
         function exportJournalCSV() {
-            let csv = "\uFEFFรหัสรายการ,วันที่,อ้างอิง,คู่ค้า,ฝั่งบัญชี,ชื่อบัญชี,จำนวนเงิน\n";
+            let csv = "\uFEFFรหัสรายการ,วันที่ลงบัญชี,วันที่ตามเอกสาร,อ้างอิง,คู่ค้า,ฝั่งบัญชี,ชื่อบัญชี,จำนวนเงิน\n";
             journalEntries.forEach(e => {
                 e.lines.forEach(l => {
-                    csv += `"${e.id}","${e.date}","${e.ref}","${e.partner}","${l.side}","${l.account}",${l.amount.toFixed(2)}\n`;
+                    csv += `"${e.id}","${e.date}","${e.docDate || e.date}","${e.ref}","${e.partner}","${l.side}","${l.account}",${l.amount.toFixed(2)}\n`;
                 });
             });
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1394,39 +2241,49 @@
             let ap = 0;
             let outputVat = pos.totalOutputVat;
             let whtPayable = 0;
-            const openingEquity = 500000;
+            let openingEquity = 500000;
 
             // ยอดขายสุทธิก่อน VAT ขาย
-            const salesExVat = pos.totalSales - pos.totalOutputVat;
+            let salesExVat = pos.totalSales - pos.totalOutputVat;
             let contraRev = 0;
             let opex = 0;
+            let accumDep = 0;
+            let cogsAdj = 0;
 
             // รวมผลกระทบจากสมุดรายวันทั้งหมดตามหลักบัญชีคู่ (Dr/Cr)
             journalEntries.forEach(entry => {
+                if (entry.excludeFromFS) return;
                 entry.lines.forEach(line => {
                     const sign = line.side === 'Dr' ? 1 : -1;
                     switch (line.category) {
                         case 'cash': cash += sign * line.amount; break;
+                        case 'ar': ar += sign * line.amount; break;
                         case 'inventory': inventory += sign * line.amount; break;
                         case 'input_vat': inputVat += sign * line.amount; break;
+                        case 'accum_dep': accumDep -= sign * line.amount; break; // Contra-Asset: Cr increases
                         case 'ap': ap -= sign * line.amount; break; // Liability: Cr increases
                         case 'output_vat': outputVat -= sign * line.amount; break;
                         case 'wht_payable': whtPayable -= sign * line.amount; break;
+                        case 'equity': openingEquity -= sign * line.amount; break;
+                        case 'revenue': salesExVat -= sign * line.amount; break;
                         case 'contra_rev': contraRev += sign * line.amount; break;
                         case 'expense': opex += sign * line.amount; break;
+                        case 'cogs_adj': cogsAdj += sign * line.amount; break;
                     }
                 });
             });
 
-            // ต้นทุนขายประมาณการ 65% ของยอดขายสุทธิ (ตัดออกจากสต็อก)
+            // ต้นทุนขายประมาณการ 65% ของยอดขายสุทธิ (ตัดออกจากสต็อก) + ปรับปรุงต้นทุนขาย
             const netSales = salesExVat - contraRev;
-            const cogs = Number((Math.max(0, netSales) * 0.65).toFixed(2));
-            inventory -= cogs;
+            const cogsEst = Number((Math.max(0, netSales) * 0.65).toFixed(2));
+            inventory -= cogsEst;
+            const cogs = cogsEst + cogsAdj;
+            const totalAssetsOffset = -accumDep;
 
             const grossProfit = netSales - cogs;
             const netProfit = grossProfit - opex;
 
-            const totalAssets = cash + ar + inventory + inputVat;
+            const totalAssets = cash + ar + inventory + inputVat + totalAssetsOffset;
             const totalLiabilities = ap + outputVat + whtPayable;
             const totalEquity = openingEquity + netProfit;
             const totalLE = totalLiabilities + totalEquity;
@@ -1456,13 +2313,26 @@
         window.onload = function() {
             const today = getLocalTodayDateString();
             document.getElementById('purDate').value = today;
+            document.getElementById('purDocDate').value = today;
             document.getElementById('opexDate').value = today;
+            document.getElementById('opexDocDate').value = today;
+            document.getElementById('taxPostDate').value = today;
+            document.getElementById('taxDocDate').value = today;
+            document.getElementById('incomeDate').value = today;
+            document.getElementById('incomeDocDate').value = today;
+            document.getElementById('settleDate').value = today;
+            document.getElementById('settleDocDate').value = today;
+            document.getElementById('eqDate').value = today;
+            document.getElementById('eqDocDate').value = today;
 
             generatePosMockup30Days();
             loadStateFromStorage();
-            loadPurchaseOrderMockup();
+            loadOwnerInvoiceMockup();
             updateOpexCalc();
             onTaxTransactionSelected();
+            syncPosIncomeByDate();
+            onSettleTypeChange();
+            updateEquityPreview();
             setQuickDateFilter('all');
             onPeriodFilterChange();
         };
